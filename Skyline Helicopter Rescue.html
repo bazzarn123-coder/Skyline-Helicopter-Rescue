@@ -1,0 +1,3751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Skyline Heli Rescue 3D · City Rescue Career</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='fg1' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230f172a'/%3E%3Cstop offset='100%25' stop-color='%231e293b'/%3E%3C/linearGradient%3E%3ClinearGradient id='fg2' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23f97316'/%3E%3Cstop offset='100%25' stop-color='%23dc2626'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23fg1)'/%3E%3Ccircle cx='32' cy='32' r='24' fill='none' stroke='%2338bdf8' stroke-opacity='0.4' stroke-width='1.5' stroke-dasharray='4 3'/%3E%3Cline x1='9' y1='17' x2='55' y2='17' stroke='%23f8fafc' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='32' y1='17' x2='32' y2='25' stroke='%23e2e8f0' stroke-width='2.5'/%3E%3Cpath d='M16 31c0-4.5 5-7 13-7h9c5.5 0 9 3.5 9 8s-3.5 8-9 8H24l-9 4.5v-6.5l3.5-2.5V31z' fill='url(%23fg2)'/%3E%3Cpath d='M35 26.5h8c2.5 0 4.5 1.8 4.5 4.5H35v-4.5z' fill='%237dd3fc'/%3E%3Cpath d='M20 45h24M25 41v4M39 41v4' stroke='%23cbd5e1' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='50' cy='14' r='3.5' fill='%2310b981'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';document.head.appendChild(s);"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', sans-serif;
+      background-color: #090d16;
+      color: #f8fafc;
+    }
+    /* Smooth vertical scrolling on desktop and touch-and-slide mobile devices */
+    #splash-screen,
+    #splash-screen *,
+    #modal-sectors,
+    #modal-sectors * {
+      touch-action: pan-y;
+    }
+    #splash-screen {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+    #game-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .hud-glass {
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.26);
+      box-shadow: 0 8px 32px rgba(2, 6, 23, 0.55);
+    }
+    .hud-accent-border {
+      border-color: rgba(249, 115, 22, 0.55);
+    }
+
+    @media (max-width: 640px) {
+      #hud-overlay { padding: 6px !important; }
+      #hud-overlay > .max-w-7xl { gap: 5px !important; align-items: flex-start; }
+      #hud-overlay > .max-w-7xl > .hud-glass:first-child { padding: 6px 9px !important; gap: 7px !important; border-radius: 13px !important; min-height: 42px; }
+      #hud-overlay > .max-w-7xl > .hud-glass:nth-child(2) { padding: 6px 9px !important; gap: 8px !important; border-radius: 13px !important; min-height: 42px; }
+      #hud-overlay > .max-w-7xl > .hud-glass:nth-child(2) > div { gap: 5px !important; }
+      #hud-overlay > .max-w-7xl > .hud-glass:nth-child(2) > .hidden { display: none !important; }
+      #hud-overlay > .max-w-7xl > .flex.items-center.gap-2 { gap: 5px !important; }
+      /* Keep the hull/damage/fuel panel visible on mobile; it was previously hidden by the compact-HUD rule. */
+      #hud-overlay > .max-w-7xl > .flex.items-center.gap-2 > .hud-glass:first-child { display: flex !important; width: 112px !important; min-width: 112px !important; padding: 7px 8px !important; gap: 4px !important; border-radius: 13px !important; }
+      #hud-strike-pips { display: flex !important; min-height: 13px !important; gap: 5px !important; }
+      #hud-strike-pips > span { min-width: 0 !important; height: 12px !important; border: 1px solid rgba(255,255,255,.42) !important; }
+      #hud-strikes-text { font-size: 9px !important; }
+      #hud-overlay .hud-glass:has(#radar-canvas) { width: 76px !important; height: 76px !important; padding: 4px !important; border-radius: 14px !important; }
+      #hud-overlay .hud-glass:has(#radar-canvas) span { font-size: 7px !important; margin-top: -10px !important; }
+      #btn-audio-toggle { display: none !important; }
+      #hud-overlay button { padding: 8px !important; border-radius: 12px !important; }
+      #hud-sector-name { max-width: 108px !important; font-size: 10px !important; }
+      #hud-sector-badge { font-size: 8px !important; }
+      #hud-rescued, #hud-onboard, #hud-timer { font-size: 12px !important; }
+      #hud-overlay > .max-w-7xl > .hud-glass:nth-child(2) .text-[10px] { font-size: 8px !important; }
+      #rescue-banner { display: none !important; }
+      #survivor-tracker-pill { margin-top: 5px !important; max-width: min(78vw, 310px); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding: 4px 9px !important; font-size: 9px !important; }
+      #fire-objective-pill { margin-top: 5px !important; padding: 4px 9px !important; font-size: 9px !important; }
+      #fire-control { top: auto !important; bottom: 218px !important; right: 10px !important; transform: none !important; width: 66px !important; }
+      #btn-water { width: 66px !important; height: 66px !important; border-radius: 16px !important; gap: 0 !important; }
+      #btn-water > span:first-child { font-size: 22px !important; }
+      #btn-water > span:nth-child(2) { font-size: 8px !important; }
+      #water-hint { font-size: 8px !important; padding: 4px !important; }
+      #touch-controls { padding: 8px !important; }
+      #joystick-zone, #altitude-joystick-zone { width: 104px !important; height: 104px !important; }
+      #joystick-zone > #joystick-knob, #altitude-joystick-zone > #altitude-joystick-knob { width: 40px !important; height: 40px !important; }
+      #joystick-zone > div:first-child, #altitude-joystick-zone > div:first-child { font-size: 8px !important; }
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.5);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(249, 115, 22, 0.65);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body>
+  <!-- 3D WebGL Viewport -->
+  <div id="game-container"></div>
+
+  <!-- Top Aviation HUD -->
+  <div id="hud-overlay" class="fixed inset-x-0 top-0 z-20 p-3 sm:p-4 pointer-events-none hidden">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+      <!-- Sector & Mission Status -->
+      <div class="hud-glass rounded-2xl px-3.5 py-2 sm:px-4 sm:py-2.5 flex items-center gap-3 pointer-events-auto">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-orange-500 to-red-600 flex items-center justify-center shadow-lg shadow-orange-500/30 shrink-0">
+          <svg class="w-5 h-5 sm:w-6 sm:h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 7h18M12 7v4m-6 4h12l2 4H4l2-4zm3 4v2m6-2v2" />
+          </svg>
+        </div>
+        <div>
+          <div class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-orange-400" id="hud-sector-badge">Sector 01 / 15</div>
+          <div class="text-xs sm:text-sm font-extrabold text-white truncate max-w-[140px] sm:max-w-[220px]" id="hud-sector-name">Downtown Plaza</div>
+        </div>
+      </div>
+
+      <!-- Banked Rescues, Cabin (Max 3), Timer & Score -->
+      <div class="hud-glass rounded-2xl px-3.5 py-2 sm:px-5 sm:py-2.5 flex items-center gap-3 sm:gap-5 pointer-events-auto">
+        <div class="flex items-center gap-2">
+          <div class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></div>
+          <div>
+            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Banked</div>
+            <div class="text-sm sm:text-base font-black text-emerald-400" id="hud-rescued">0 / 3</div>
+          </div>
+        </div>
+
+        <div class="h-7 w-px bg-slate-700/80"></div>
+
+        <div>
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Cabin</div>
+          <div class="text-sm sm:text-base font-black text-amber-400" id="hud-onboard">0 / 3</div>
+        </div>
+
+        <div class="h-7 w-px bg-slate-700/80"></div>
+
+        <div>
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Time</div>
+          <div class="text-sm sm:text-base font-black text-amber-300 tabular-nums" id="hud-timer">02:30</div>
+        </div>
+
+        <div class="h-7 w-px bg-slate-700/80 hidden sm:block"></div>
+
+        <div class="hidden sm:block">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Score</div>
+          <div class="text-sm sm:text-base font-black text-sky-300 tabular-nums">
+            <span id="hud-score">0</span>
+            <span id="hud-combo" class="ml-1 text-xs font-bold text-orange-400 hidden">x2</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hull, Bldg Strikes, Fuel & Radar -->
+      <div class="flex items-center gap-2 pointer-events-auto">
+        <div class="hud-glass rounded-2xl px-3 py-2 sm:px-4 sm:py-2.5 flex flex-col gap-1 min-w-[135px] sm:min-w-[172px]">
+          <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider">
+            <span class="text-slate-300">Hull</span>
+            <span id="hud-hull-text" class="text-emerald-400">100%</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+            <div id="hud-hull-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-200" style="width: 100%"></div>
+          </div>
+
+          <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider mt-0.5">
+            <span class="text-slate-300">Damage</span>
+            <span id="hud-strikes-text" class="text-emerald-400">3 HITS LEFT</span>
+          </div>
+          <div class="flex items-center gap-2 py-0.5" id="hud-strike-pips" aria-label="Three damage pips; each building hit removes one">
+            <span class="h-2.5 flex-1 rounded-md bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.55)] transition-all duration-200"></span>
+            <span class="h-2.5 flex-1 rounded-md bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.55)] transition-all duration-200"></span>
+            <span class="h-2.5 flex-1 rounded-md bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.55)] transition-all duration-200"></span>
+          </div>
+
+          <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider mt-0.5">
+            <span class="text-slate-300">Fuel</span>
+            <span id="hud-fuel-text" class="text-sky-400">100%</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+            <div id="hud-fuel-bar" class="h-full bg-gradient-to-r from-sky-500 to-cyan-300 transition-all duration-200" style="width: 100%"></div>
+          </div>
+        </div>
+
+        <!-- Tactical Radar Mini-Map -->
+        <div class="hud-glass rounded-2xl p-1.5 flex flex-col items-center justify-center w-24 h-24 sm:w-28 sm:h-28 relative shrink-0 border border-sky-400/35" title="Tactical Survivor & Helipad Radar">
+          <canvas id="radar-canvas" width="104" height="104" class="rounded-full w-full h-full"></canvas>
+          <span class="text-[8px] font-black uppercase tracking-widest text-emerald-300 bg-slate-950/80 px-1.5 py-0.5 rounded-full -mt-3 pointer-events-none">Radar</span>
+        </div>
+
+        <!-- Audio & Pause Buttons -->
+        <button id="btn-audio-toggle" type="button" class="hud-glass hover:bg-slate-800/90 active:scale-95 transition rounded-2xl p-2.5 sm:p-3 text-slate-200 cursor-pointer" title="Toggle Rotor & Radio Audio">
+          <svg id="icon-sound-on" class="w-5 h-5 text-orange-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zm4.54 3.46a5 5 0 010 7.07m2.83-9.9a9 9 0 010 12.73" />
+          </svg>
+          <svg id="icon-sound-off" class="w-5 h-5 text-slate-500 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zm12 4l-6 6m0-6l6 6" />
+          </svg>
+        </button>
+
+        <button id="btn-pause" type="button" class="hud-glass hover:bg-slate-800/90 active:scale-95 transition rounded-2xl p-2.5 sm:p-3 text-slate-200 cursor-pointer" title="Pause Mission (P / Esc)">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Hoist / Cabin / Drop-Off Status Banner -->
+    <div id="rescue-banner" class="mt-3 mx-auto max-w-lg hud-glass hud-accent-border rounded-2xl px-4 py-2 text-center transition-all duration-300 opacity-0 -translate-y-2">
+      <div class="text-xs sm:text-sm font-extrabold text-orange-300 tracking-wide" id="rescue-banner-text">
+        HOVER OVER ROOFTOP FLARE TO LOWER RESCUE HOIST!
+      </div>
+      <div id="hoist-progress-wrap" class="w-full h-2 bg-slate-800 rounded-full overflow-hidden mt-1.5 hidden">
+        <div id="hoist-progress-bar" class="h-full bg-gradient-to-r from-orange-500 via-amber-400 to-emerald-400 transition-all duration-75" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <!-- Firefighting mission objective -->
+    <div id="fire-objective-pill" class="hidden mt-2 mx-auto w-fit hud-glass rounded-full px-4 py-1.5 flex items-center gap-3 text-[11px] font-black text-orange-200 border border-orange-400/50">
+      <span class="text-orange-400">🔥 FIRE RESPONSE</span>
+      <span id="hud-fires">0 / 3 EXTINGUISHED</span>
+    </div>
+
+    <!-- Nearest Target / H-Pad Bearing Pill -->
+    <div id="survivor-tracker-pill" class="mt-2 mx-auto w-fit hud-glass rounded-full px-3.5 py-1 flex items-center gap-2 text-[11px] font-bold text-emerald-300 border border-emerald-400/35">
+      <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+      <span id="survivor-tracker-text">Scanning for survivors...</span>
+    </div>
+  </div>
+
+  <!-- Sector mission phase choice -->
+  <div id="fire-mission-choice" class="hidden fixed inset-0 z-[80] bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-3xl border border-orange-300/30 bg-gradient-to-br from-slate-900 via-slate-900 to-orange-950/70 p-5 shadow-2xl">
+      <div class="text-[10px] uppercase tracking-[.22em] font-black text-orange-300">SECTOR MISSION</div>
+      <h2 class="text-2xl font-black text-white mt-1">Choose your operation</h2>
+      <p class="text-sm text-slate-300 mt-2 mb-4">Every sector has two required runs: rescue everyone first, then replay the same sector to extinguish its fires.</p>
+      <div class="grid gap-2">
+        <button data-fire-mode="rescue" class="rounded-2xl border border-emerald-400/35 bg-emerald-500/10 hover:bg-emerald-500/20 p-3 text-left">
+          <span class="block font-black text-emerald-300">🚁 RESCUE PEOPLE</span>
+          <span class="block text-xs text-slate-300 mt-1">Run 1 · Rescue and deliver every survivor. Fires are not active.</span>
+        </button>
+        <button data-fire-mode="fires" class="rounded-2xl border border-orange-400/35 bg-orange-500/10 hover:bg-orange-500/20 p-3 text-left">
+          <span class="block font-black text-orange-300">💦 PUT OUT THE FIRES</span>
+          <span class="block text-xs text-slate-300 mt-1">Run 2 · Replay this sector and extinguish all three building fires.</span>
+        </button>
+      </div>
+      <button id="btn-cancel-fire-choice" class="mt-4 w-full rounded-xl border border-slate-600 bg-slate-800/80 py-2.5 text-sm font-bold text-slate-300">CANCEL</button>
+    </div>
+  </div>
+
+  <!-- Firefighting control: hold to release the helicopter water cannon -->
+  <div id="fire-control" class="hidden fixed z-30 right-3 sm:right-6 top-[62%] -translate-y-1/2 pointer-events-auto w-[88px] sm:w-[104px]">
+    <button id="btn-water" type="button" aria-label="Hold to spray water" class="select-none touch-none w-[88px] h-[88px] sm:w-[104px] sm:h-[104px] rounded-2xl bg-gradient-to-b from-cyan-400 to-blue-700 border-2 border-cyan-100/80 text-white font-black shadow-[0_0_28px_rgba(14,165,233,.65)] active:scale-95 active:from-cyan-200 transition flex flex-col items-center justify-center gap-1">
+      <span class="text-3xl sm:text-4xl">💦</span>
+      <span class="text-[10px] sm:text-xs leading-tight text-center">WATER</span>
+      <small class="text-[8px] tracking-wider text-cyan-100">HOLD · F</small>
+    </button>
+    <div class="mt-1.5 mx-auto w-full h-2 rounded-full bg-slate-950/80 border border-cyan-200/30 overflow-hidden">
+      <div id="water-progress" class="h-full w-0 bg-gradient-to-r from-cyan-300 to-blue-500"></div>
+    </div>
+    <div id="water-hint" class="mt-1.5 text-center text-[10px] font-black text-white bg-slate-950/90 border border-cyan-300/50 rounded-lg px-1.5 py-1.5 shadow-lg leading-tight">RED · NOT ALIGNED</div>
+  </div>
+
+  <!-- Mobile / Touch Flight Controls -->
+  <div id="touch-controls" class="fixed inset-x-0 bottom-0 z-20 p-4 sm:p-6 flex items-end justify-between pointer-events-none md:hidden">
+    <div id="joystick-zone" style="touch-action:none" class="w-32 h-32 rounded-full hud-glass border-2 border-slate-500/40 relative flex items-center justify-center pointer-events-auto">
+      <div class="text-[9px] uppercase font-bold tracking-widest text-slate-400/70 absolute top-2">Cyclic</div>
+      <div id="joystick-knob" class="w-12 h-12 rounded-full bg-gradient-to-br from-orange-500 to-red-600 shadow-lg shadow-orange-500/40 border-2 border-white/50 transform translate-x-0 translate-y-0"></div>
+    </div>
+
+    <div id="altitude-joystick-zone" style="touch-action:none" class="w-32 h-32 rounded-full hud-glass border-2 border-cyan-400/40 relative flex items-center justify-center pointer-events-auto">
+      <div class="text-[9px] uppercase font-bold tracking-widest text-cyan-200/80 absolute top-2">Altitude / Yaw</div>
+      <div class="absolute inset-3 rounded-full border border-cyan-300/15 pointer-events-none"></div>
+      <div id="altitude-joystick-knob" class="w-12 h-12 rounded-full bg-gradient-to-br from-cyan-400 to-blue-700 shadow-lg shadow-cyan-500/40 border-2 border-white/50"></div>
+      <span class="absolute bottom-2 text-[8px] text-slate-300/70">UP / DOWN · TURN</span>
+    </div>
+  </div>
+
+  <!-- Desktop Flight Controls Hint Footer -->
+  <div id="desktop-controls-hint" class="fixed bottom-3 left-1/2 -translate-x-1/2 z-10 hidden md:flex items-center gap-3 hud-glass rounded-full px-5 py-2 text-xs text-slate-300 pointer-events-none">
+    <span><strong class="text-orange-400">W/S</strong> Pitch</span>
+    <span class="text-slate-600">•</span>
+    <span><strong class="text-orange-400">A/D</strong> Roll Bank</span>
+    <span class="text-slate-600">•</span>
+    <span><strong class="text-amber-300">Z/X</strong> Yaw</span>
+    <span class="text-slate-600">•</span>
+    <span><strong class="text-sky-400">Space/Shift</strong> Climb/Descend</span>
+    <span class="text-slate-600">•</span>
+    <span><strong class="text-emerald-400">L</strong> Searchlight</span>
+    <span class="text-slate-600">•</span>
+    <span><strong class="text-emerald-400">Mouse Drag</strong> Orbit</span>
+  </div>
+
+  <!-- Main Menu / Splash Screen Overlay -->
+  <div id="splash-screen" class="active fixed inset-0 z-30 bg-slate-950/60 backdrop-blur-[3px] flex items-start sm:items-center justify-center p-4 overflow-y-auto">
+    <div id="splash-card" class="max-w-3xl w-full hud-glass rounded-3xl p-6 sm:p-8 border border-slate-700/80 shadow-2xl my-4 sm:my-auto">
+      <div class="flex flex-col sm:flex-row items-center gap-4 sm:gap-5 mb-6 text-center sm:text-left">
+        <!-- Hero emblem: rescue helicopter flying above a layered city skyline -->
+        <div class="w-28 h-28 sm:w-32 sm:h-32 p-1 rounded-[1.7rem] bg-gradient-to-br from-sky-500/30 via-slate-900 to-orange-600/30 border border-sky-300/40 flex items-center justify-center shadow-2xl shadow-sky-500/20 shrink-0 relative overflow-hidden">
+          <svg class="w-full h-full" viewBox="0 0 128 128" role="img" aria-label="Rescue helicopter flying above a city skyline">
+            <defs>
+              <linearGradient id="heroSky" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#0ea5e9"/><stop offset=".52" stop-color="#172554"/><stop offset="1" stop-color="#431407"/>
+              </linearGradient>
+              <linearGradient id="heroHeli" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#fbbf24"/><stop offset=".55" stop-color="#f97316"/><stop offset="1" stop-color="#dc2626"/>
+              </linearGradient>
+              <linearGradient id="heroBeam" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#fde68a" stop-opacity=".7"/><stop offset="1" stop-color="#fde68a" stop-opacity="0"/>
+              </linearGradient>
+              <filter id="heroGlow"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            </defs>
+            <rect width="128" height="128" rx="22" fill="url(#heroSky)"/>
+            <circle cx="99" cy="25" r="13" fill="#fef3c7" opacity=".85"/>
+            <circle cx="99" cy="25" r="20" fill="#fbbf24" opacity=".1"/>
+            <path d="M0 79L19 63l11 10 17-24 15 19 14-12 18 20 15-17 19 15v54H0z" fill="#1e293b" opacity=".75"/>
+            <!-- distant skyline -->
+            <g fill="#334155" opacity=".9">
+              <path d="M0 85h13V66h8v19h7V56h12v29h8V72h11v13h8V61h9v24h8V49h13v36h8V68h12v17h7v43H0z"/>
+            </g>
+            <!-- foreground towers -->
+            <g fill="#0f172a" stroke="#64748b" stroke-opacity=".55" stroke-width="1">
+              <path d="M5 128V91h17v37z"/><path d="M26 128V78h20v50z"/><path d="M51 128V94h15v34z"/>
+              <path d="M70 128V72h21v56z"/><path d="M96 128V88h13v40z"/><path d="M113 128V99h15v29z"/>
+            </g>
+            <g fill="#fbbf24" opacity=".85">
+              <path d="M10 98h3v5h-3zm8 0h3v5h-3zm13-10h4v5h-4zm0 10h4v5h-4zm9-10h4v5h-4zm-9 20h4v5h-4zm25-8h3v5h-3zm8 0h3v5h-3zm10-18h4v5h-4zm9 0h4v5h-4zm-9 11h4v5h-4zm9 0h4v5h-4zm13 5h3v5h-3zm9 0h3v5h-3zm14 7h3v5h-3z"/>
+            </g>
+            <!-- searchlight cone -->
+            <path d="M72 62L88 112H53z" fill="url(#heroBeam)" opacity=".8"/>
+            <!-- helicopter rotor -->
+            <g filter="url(#heroGlow)" stroke-linecap="round">
+              <path d="M24 34H102" stroke="#e2e8f0" stroke-width="3.4"/>
+              <path d="M63 34v10" stroke="#cbd5e1" stroke-width="3"/>
+              <circle cx="63" cy="34" r="3.2" fill="#fbbf24"/>
+              <!-- tail boom -->
+              <path d="M43 54L18 58l-7-5" stroke="#f97316" stroke-width="6" stroke-linejoin="round"/>
+              <path d="M14 47v17M7 55h14" stroke="#e2e8f0" stroke-width="2.8"/>
+              <!-- body -->
+              <path d="M39 49c4-7 13-10 27-10h15c10 0 17 6 17 13s-7 12-17 12H56l-13 7-4-8 7-6c-6-1-9-4-7-8z" fill="url(#heroHeli)" stroke="#fed7aa" stroke-width="1.4"/>
+              <!-- cockpit -->
+              <path d="M75 42h9c6 0 10 4 11 9H75z" fill="#7dd3fc" stroke="#e0f2fe" stroke-width="1.2"/>
+              <path d="M49 53h22" stroke="#fff7ed" stroke-width="2" opacity=".9"/>
+              <!-- skid -->
+              <path d="M51 69h43m-34-6v6m25-6v6" stroke="#e2e8f0" stroke-width="2.8"/>
+              <!-- rescue beacon -->
+              <circle cx="91" cy="38" r="3" fill="#34d399"/>
+            </g>
+            <path d="M0 113Q32 105 64 114T128 112v16H0z" fill="#020617" opacity=".55"/>
+          </svg>
+          <span class="absolute top-2 right-2 w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_12px_#34d399] animate-pulse"></span>
+        </div>
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-500/20 border border-orange-400/30 text-orange-300 text-xs font-bold uppercase tracking-wider mb-1.5">
+            <span class="w-2 h-2 rounded-full bg-orange-400 animate-pulse"></span>
+            Air Rescue Command · 15 Urban Sectors
+          </div>
+          <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-white">
+            Skyline Heli Rescue <span class="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-amber-300">3D</span>
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1">
+            Pilot Rescue Chopper <strong class="text-white">ALPHA-01</strong> across 15 metropolitan sectors. Carry up to <strong class="text-amber-300">3 survivors</strong> in the cabin, fly to the glowing gold <strong class="text-amber-300">H-Pad</strong> to drop them off and bank rescues, and avoid building strikes (<strong class="text-red-400">3 impacts = explosion</strong>).
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 sm:gap-3 mb-4">
+        <div class="rounded-2xl border border-sky-400/20 bg-gradient-to-br from-sky-500/15 to-slate-900/80 p-3 text-center">
+          <div class="text-[9px] sm:text-[10px] uppercase tracking-wider font-extrabold text-sky-300">Career rescues</div>
+          <div id="career-rescues" class="text-xl sm:text-2xl font-black text-white tabular-nums">0</div>
+        </div>
+        <div class="rounded-2xl border border-amber-400/20 bg-gradient-to-br from-amber-500/15 to-slate-900/80 p-3 text-center">
+          <div class="text-[9px] sm:text-[10px] uppercase tracking-wider font-extrabold text-amber-300">Best score</div>
+          <div id="career-best" class="text-xl sm:text-2xl font-black text-white tabular-nums">0</div>
+        </div>
+        <div class="rounded-2xl border border-emerald-400/20 bg-gradient-to-br from-emerald-500/15 to-slate-900/80 p-3 text-center">
+          <div class="text-[9px] sm:text-[10px] uppercase tracking-wider font-extrabold text-emerald-300">Sectors cleared</div>
+          <div id="career-cleared" class="text-xl sm:text-2xl font-black text-white tabular-nums">0/15</div>
+        </div>
+      </div>
+      <div class="mb-6 rounded-2xl border border-violet-400/30 bg-gradient-to-r from-violet-950/70 via-slate-900/90 to-sky-950/70 p-3.5 sm:p-4 flex flex-col sm:flex-row items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-violet-500/20 border border-violet-300/30 flex items-center justify-center text-2xl shrink-0">✦</div>
+        <div class="flex-1 text-center sm:text-left">
+          <div class="text-[10px] font-black uppercase tracking-[.18em] text-violet-300">Daily dispatch</div>
+          <div id="daily-challenge-title" class="text-sm font-extrabold text-white">Today's rescue assignment</div>
+          <div id="daily-challenge-copy" class="text-[11px] text-slate-300">A fresh sector every day. Clear it to earn a 1,000 point commendation.</div>
+        </div>
+        <button id="btn-daily-challenge" type="button" class="shrink-0 rounded-xl px-4 py-2.5 bg-violet-500 hover:bg-violet-400 text-white text-xs font-black shadow-lg shadow-violet-900/40 transition active:scale-95">FLY DAILY</button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+        <div class="bg-slate-900/75 border border-slate-700/60 rounded-2xl p-3.5">
+          <div class="text-xs font-extrabold text-orange-400 uppercase tracking-wider mb-1">1. Cabin Limit (Max 3)</div>
+          <p class="text-xs text-slate-300 leading-relaxed">Hover over green rooftop beacons to hoist up to <strong class="text-white">3 survivors</strong> onboard at a time.</p>
+        </div>
+        <div class="bg-slate-900/75 border border-slate-700/60 rounded-2xl p-3.5">
+          <div class="text-xs font-extrabold text-amber-300 uppercase tracking-wider mb-1">2. Helipad Drop-Off</div>
+          <p class="text-xs text-slate-300 leading-relaxed">Fly to the glowing gold <strong class="text-amber-300">H-Pad</strong> to offload cabin survivors, earn bonus points, and bank rescues.</p>
+        </div>
+        <div class="bg-slate-900/75 border border-slate-700/60 rounded-2xl p-3.5">
+          <div class="text-xs font-extrabold text-red-400 uppercase tracking-wider mb-1">3. 3-Hit Hull Limit</div>
+          <p class="text-xs text-slate-300 leading-relaxed">Every building wall or rooftop strike damages your airframe—3 impacts will detonate the chopper.</p>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center gap-3">
+        <button id="btn-start-mission" type="button" class="w-full sm:flex-1 py-3.5 px-6 rounded-2xl bg-gradient-to-r from-orange-500 via-red-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-white font-black text-base shadow-lg shadow-orange-600/30 active:scale-[0.99] transition flex items-center justify-center gap-2 cursor-pointer">
+          <span>LAUNCH MISSION</span>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+          </svg>
+        </button>
+        <button id="btn-open-sectors" type="button" class="w-full sm:w-auto py-3.5 px-6 rounded-2xl bg-slate-800/90 hover:bg-slate-700/90 border border-slate-600/60 text-slate-100 font-bold text-sm transition cursor-pointer">
+          Select Sector (1–15)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 15-Sector Selection Modal -->
+  <div id="modal-sectors" class="fixed inset-0 z-40 bg-slate-950/85 backdrop-blur-md hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="max-w-4xl w-full hud-glass rounded-3xl p-5 sm:p-7 border border-slate-700/80 my-auto max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-700/70">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-black text-white">15-Sector City Dispatch</h2>
+          <p class="text-xs text-slate-400">Complete both runs in each sector to unlock the next deployment</p>
+        </div>
+        <button id="btn-close-sectors" type="button" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="sector-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 overflow-y-auto py-4 pr-1"></div>
+    </div>
+  </div>
+
+  <!-- Pause Modal -->
+  <div id="modal-pause" class="fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="max-w-md w-full hud-glass rounded-3xl p-6 sm:p-7 text-center border border-slate-700/80">
+      <div class="w-14 h-14 rounded-2xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center mx-auto mb-3 text-amber-400">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </div>
+      <h2 class="text-2xl font-black text-white mb-1">Hover Hold · Paused</h2>
+      <p class="text-xs text-slate-400 mb-6" id="pause-sector-info">Sector 01 · Downtown Plaza</p>
+      <div class="flex flex-col gap-2.5">
+        <button id="btn-resume" type="button" class="w-full py-3 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-white font-extrabold text-sm shadow-lg cursor-pointer">
+          Resume Flight
+        </button>
+        <button id="btn-restart-level" type="button" class="w-full py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm border border-slate-600/60 cursor-pointer">
+          Restart Sector
+        </button>
+        <button id="btn-pause-sectors" type="button" class="w-full py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm border border-slate-600/60 cursor-pointer">
+          Sector Dispatch Map
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sector Complete / Game Over Modal -->
+  <div id="modal-result" class="fixed inset-0 z-40 bg-slate-950/80 backdrop-blur-md hidden flex items-center justify-center p-4">
+    <div class="max-w-md w-full hud-glass rounded-3xl p-6 sm:p-8 text-center border border-slate-700/80">
+      <div id="result-icon-wrap" class="w-16 h-16 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center mx-auto mb-4 text-emerald-400">
+        <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+        </svg>
+      </div>
+      <div id="result-badge" class="text-xs font-extrabold uppercase tracking-widest text-emerald-400 mb-1">Sector Cleared</div>
+      <h2 id="result-title" class="text-2xl sm:text-3xl font-black text-white mb-2">All Citizens Evacuated!</h2>
+      <p id="result-subtitle" class="text-xs sm:text-sm text-slate-300 mb-5">Outstanding airmanship over Downtown Plaza.</p>
+
+      <div class="grid grid-cols-3 gap-2 bg-slate-900/80 rounded-2xl p-3.5 border border-slate-700/60 mb-6">
+        <div>
+          <div class="text-[10px] uppercase text-slate-400 font-bold">Banked</div>
+          <div id="result-stat-rescued" class="text-base font-black text-emerald-400">3/3</div>
+        </div>
+        <div>
+          <div class="text-[10px] uppercase text-slate-400 font-bold">Time Left</div>
+          <div id="result-stat-time" class="text-base font-black text-amber-300">02:00</div>
+        </div>
+        <div>
+          <div class="text-[10px] uppercase text-slate-400 font-bold">Total Score</div>
+          <div id="result-stat-score" class="text-base font-black text-sky-300">2,450</div>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2.5">
+        <button id="btn-next-sector" type="button" class="w-full min-h-[76px] px-4 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 text-center shadow-lg cursor-pointer flex flex-col items-center justify-center leading-tight">
+          Next Sector →
+        </button>
+        <button id="btn-retry-sector" type="button" class="w-full py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm border border-slate-600/60 cursor-pointer">
+          Replay Sector
+        </button>
+        <button id="btn-result-sectors" type="button" class="w-full py-2.5 rounded-2xl text-slate-400 hover:text-white font-semibold text-xs cursor-pointer">
+          Back to Sector Dispatch
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Skyline Heli Rescue 3D · 15-Sector City Adventure
+     * Defensive, self-contained HTML5 single-file 3D rescue simulation.
+     */
+
+    const MAX_CABIN_CAPACITY = 3;
+
+    const gameState = {
+      started: false,
+      running: false,
+      status: 'menu',
+      sectorIndex: 0
+    };
+
+    // =========================================================================
+    // 1. 15 URBAN SECTOR CONFIGURATIONS (Generous Timers: 150s - 240s)
+    // =========================================================================
+    const SECTORS = [
+      { id: 1, name: "Downtown Plaza", subtitle: "Morning rush hour rooftop evacuations in clear skies.", skyTop: 0x1d4ed8, skyBottom: 0x93c5fd, fogColor: 0x93c5fd, fogDensity: 0.0018, ambientIntensity: 0.88, sunColor: 0xfffbeb, sunIntensity: 1.15, isNight: false, citizens: 3, timeLimit: 150, buildingCount: 26, maxBuildingHeight: 42, craneCount: 1, droneCount: 1, smokeCount: 1, windStrength: 0.0 },
+      { id: 2, name: "Harbor Docks", subtitle: "Container cranes and waterfront towers along the bay.", skyTop: 0x0369a1, skyBottom: 0xbae6fd, fogColor: 0xbae6fd, fogDensity: 0.0020, ambientIntensity: 0.82, sunColor: 0xffffff, sunIntensity: 1.1, isNight: false, citizens: 4, timeLimit: 160, buildingCount: 28, maxBuildingHeight: 48, craneCount: 3, droneCount: 2, smokeCount: 1, windStrength: 0.03 },
+      { id: 3, name: "Financial District", subtitle: "FIRE RESPONSE: extinguish 3 tower fires and evacuate every survivor.", skyTop: 0x0284c7, skyBottom: 0x7dd3fc, fogColor: 0x7dd3fc, fogDensity: 0.0020, ambientIntensity: 0.82, sunColor: 0xfef3c7, sunIntensity: 1.2, isNight: false, citizens: 4, timeLimit: 165, buildingCount: 34, maxBuildingHeight: 66, craneCount: 2, droneCount: 2, smokeCount: 1, windStrength: 0.04 },
+      { id: 4, name: "Midtown Towers", subtitle: "Golden hour glare across midtown commercial blocks.", skyTop: 0xc2410c, skyBottom: 0xfdba74, fogColor: 0xfdba74, fogDensity: 0.0022, ambientIntensity: 0.74, sunColor: 0xffedd5, sunIntensity: 1.25, isNight: false, citizens: 5, timeLimit: 175, buildingCount: 34, maxBuildingHeight: 54, craneCount: 2, droneCount: 3, smokeCount: 2, windStrength: 0.05 },
+      { id: 5, name: "Neon Quarter", subtitle: "Nighttime rescue operation illuminated by vibrant city lights.", skyTop: 0x020617, skyBottom: 0x1e1b4b, fogColor: 0x0f172a, fogDensity: 0.0024, ambientIntensity: 0.62, sunColor: 0x818cf8, sunIntensity: 0.85, isNight: true, citizens: 5, timeLimit: 180, buildingCount: 36, maxBuildingHeight: 64, craneCount: 2, droneCount: 4, smokeCount: 2, windStrength: 0.05 },
+      { id: 6, name: "Industrial Yard", subtitle: "Heavy thermal smoke plumes rising from factory stacks.", skyTop: 0x334155, skyBottom: 0x94a3b8, fogColor: 0x94a3b8, fogDensity: 0.0025, ambientIntensity: 0.72, sunColor: 0xfde68a, sunIntensity: 0.95, isNight: false, citizens: 5, timeLimit: 185, buildingCount: 32, maxBuildingHeight: 52, craneCount: 3, droneCount: 3, smokeCount: 4, windStrength: 0.06 },
+      { id: 7, name: "Foggy Piers", subtitle: "Low marine visibility—rely on rooftop flares and searchlight.", skyTop: 0x64748b, skyBottom: 0xcbd5e1, fogColor: 0xcbd5e1, fogDensity: 0.0034, ambientIntensity: 0.76, sunColor: 0xf1f5f9, sunIntensity: 0.85, isNight: false, citizens: 6, timeLimit: 195, buildingCount: 34, maxBuildingHeight: 58, craneCount: 4, droneCount: 3, smokeCount: 2, windStrength: 0.07 },
+      { id: 8, name: "Sunset Boulevard", subtitle: "Evening rush across high-density entertainment avenues.", skyTop: 0x881337, skyBottom: 0xfb7185, fogColor: 0xfb7185, fogDensity: 0.0022, ambientIntensity: 0.7, sunColor: 0xfecdd3, sunIntensity: 1.1, isNight: false, citizens: 6, timeLimit: 200, buildingCount: 38, maxBuildingHeight: 66, craneCount: 3, droneCount: 4, smokeCount: 2, windStrength: 0.07 },
+      { id: 9, name: "Twin Spires", subtitle: "Soaring communication needles and patrolling security UAVs.", skyTop: 0x1e40af, skyBottom: 0x60a5fa, fogColor: 0x60a5fa, fogDensity: 0.0021, ambientIntensity: 0.84, sunColor: 0xffffff, sunIntensity: 1.15, isNight: false, citizens: 6, timeLimit: 205, buildingCount: 40, maxBuildingHeight: 76, craneCount: 3, droneCount: 5, smokeCount: 2, windStrength: 0.08 },
+      { id: 10, name: "Storm Front", subtitle: "Dark squall clouds and gusting crosswinds over the grid.", skyTop: 0x0f172a, skyBottom: 0x334155, fogColor: 0x334155, fogDensity: 0.0028, ambientIntensity: 0.64, sunColor: 0x94a3b8, sunIntensity: 0.85, isNight: true, citizens: 7, timeLimit: 215, buildingCount: 38, maxBuildingHeight: 70, craneCount: 4, droneCount: 5, smokeCount: 3, windStrength: 0.10 },
+      { id: 11, name: "High-Rise Canyon", subtitle: "Narrow vertical corridors between tightly packed skyscrapers.", skyTop: 0x0369a1, skyBottom: 0x38bdf8, fogColor: 0x38bdf8, fogDensity: 0.0021, ambientIntensity: 0.8, sunColor: 0xffffff, sunIntensity: 1.2, isNight: false, citizens: 7, timeLimit: 220, buildingCount: 44, maxBuildingHeight: 82, craneCount: 4, droneCount: 5, smokeCount: 2, windStrength: 0.09 },
+      { id: 12, name: "Blackout Metropolis", subtitle: "Citywide grid failure—use your chopper spotlight to navigate.", skyTop: 0x020617, skyBottom: 0x0f172a, fogColor: 0x090d16, fogDensity: 0.0028, ambientIntensity: 0.5, sunColor: 0x64748b, sunIntensity: 0.65, isNight: true, citizens: 7, timeLimit: 225, buildingCount: 44, maxBuildingHeight: 78, craneCount: 4, droneCount: 6, smokeCount: 3, windStrength: 0.10 },
+      { id: 13, name: "Thermal Vents", subtitle: "Dense industrial smoke columns and updraft turbulence.", skyTop: 0xb45309, skyBottom: 0xf59e0b, fogColor: 0xf59e0b, fogDensity: 0.0025, ambientIntensity: 0.72, sunColor: 0xfef3c7, sunIntensity: 1.1, isNight: false, citizens: 8, timeLimit: 230, buildingCount: 44, maxBuildingHeight: 68, craneCount: 5, droneCount: 6, smokeCount: 6, windStrength: 0.11 },
+      { id: 14, name: "Drone Gauntlet", subtitle: "Heavy airspace surveillance with active quadcopter patrols.", skyTop: 0x020617, skyBottom: 0x172554, fogColor: 0x090d16, fogDensity: 0.0026, ambientIntensity: 0.55, sunColor: 0x38bdf8, sunIntensity: 0.78, isNight: true, citizens: 8, timeLimit: 235, buildingCount: 46, maxBuildingHeight: 80, craneCount: 4, droneCount: 9, smokeCount: 3, windStrength: 0.12 },
+      { id: 15, name: "Apex Citadel", subtitle: "Final emergency evacuation amidst gale winds and supertall peaks.", skyTop: 0x450a0a, skyBottom: 0x9a3412, fogColor: 0x9a3412, fogDensity: 0.0025, ambientIntensity: 0.7, sunColor: 0xffedd5, sunIntensity: 1.25, isNight: true, citizens: 9, timeLimit: 240, buildingCount: 48, maxBuildingHeight: 88, craneCount: 6, droneCount: 8, smokeCount: 5, windStrength: 0.14 }
+    ];
+
+    // =========================================================================
+    // 2. DEFENSIVE WEB AUDIO SYNTHESIZER
+    // =========================================================================
+    class HeliAudioEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+        this.rotorGain = null;
+        this.rotorOsc = null;
+        this.bladeLfo = null;
+        this.turbineOsc = null;
+      }
+
+      init() {
+        try {
+          if (this.ctx) {
+            if (this.ctx.state === 'suspended' && !this.muted) {
+              this.ctx.resume().catch(() => {});
+            }
+            return;
+          }
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          this.ctx = new AudioCtx();
+
+          this.rotorOsc = this.ctx.createOscillator();
+          this.rotorOsc.type = 'sawtooth';
+          this.rotorOsc.frequency.value = 26;
+
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.value = 115;
+
+          this.bladeLfo = this.ctx.createOscillator();
+          this.bladeLfo.type = 'sine';
+          this.bladeLfo.frequency.value = 11.5;
+
+          const lfoGain = this.ctx.createGain();
+          lfoGain.gain.value = 0.06;
+
+          this.rotorGain = this.ctx.createGain();
+          this.rotorGain.gain.value = 0.0;
+
+          this.turbineOsc = this.ctx.createOscillator();
+          this.turbineOsc.type = 'sine';
+          this.turbineOsc.frequency.value = 420;
+          const turbineGain = this.ctx.createGain();
+          turbineGain.gain.value = 0.012;
+
+          this.rotorOsc.connect(filter);
+          filter.connect(this.rotorGain);
+          this.bladeLfo.connect(lfoGain);
+          lfoGain.connect(this.rotorGain.gain);
+          this.turbineOsc.connect(turbineGain);
+          turbineGain.connect(this.rotorGain);
+          this.rotorGain.connect(this.ctx.destination);
+
+          this.rotorOsc.start();
+          this.bladeLfo.start();
+          this.turbineOsc.start();
+        } catch (err) {
+          this.ctx = null;
+        }
+      }
+
+      setActive(active, throttleFactor = 1.0) {
+        try {
+          if (!this.ctx || !this.rotorGain) return;
+          if (this.ctx.state === 'suspended' && active && !this.muted) {
+            this.ctx.resume().catch(() => {});
+          }
+          const now = this.ctx.currentTime;
+          if (!active || this.muted) {
+            this.rotorGain.gain.setTargetAtTime(0, now, 0.08);
+          } else {
+            this.rotorGain.gain.setTargetAtTime(0.09 + throttleFactor * 0.04, now, 0.08);
+            this.bladeLfo.frequency.setTargetAtTime(10.5 + throttleFactor * 3.5, now, 0.1);
+            this.turbineOsc.frequency.setTargetAtTime(400 + throttleFactor * 95, now, 0.1);
+          }
+        } catch (err) {}
+      }
+
+      toggleMute() {
+        this.muted = !this.muted;
+        if (this.muted) this.setActive(false);
+        return this.muted;
+      }
+
+      playWinchTick(progress) {
+        if (this.muted || !this.ctx) return;
+        try {
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(320 + progress * 380, now);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.075);
+        } catch (err) {}
+      }
+
+      playRescueSuccess() {
+        if (this.muted || !this.ctx) return;
+        try {
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((freq, idx) => {
+            const now = this.ctx.currentTime + idx * 0.075;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.14, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.3);
+          });
+        } catch (err) {}
+      }
+
+      playFuelPickup() {
+        if (this.muted || !this.ctx) return;
+        try {
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(440, now);
+          osc.frequency.exponentialRampToValueAtTime(880, now + 0.18);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.22);
+        } catch (err) {}
+      }
+
+      playImpactWarning() {
+        if (this.muted || !this.ctx) return;
+        try {
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(160, now);
+          osc.frequency.exponentialRampToValueAtTime(75, now + 0.24);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.26);
+        } catch (err) {}
+      }
+
+      playExplosion() {
+        if (this.muted || !this.ctx) return;
+        try {
+          const now = this.ctx.currentTime;
+          const subOsc = this.ctx.createOscillator();
+          const subGain = this.ctx.createGain();
+          subOsc.type = 'sawtooth';
+          subOsc.frequency.setValueAtTime(110, now);
+          subOsc.frequency.exponentialRampToValueAtTime(24, now + 0.95);
+          subGain.gain.setValueAtTime(0.32, now);
+          subGain.gain.exponentialRampToValueAtTime(0.001, now + 1.0);
+          subOsc.connect(subGain);
+          subGain.connect(this.ctx.destination);
+          subOsc.start(now);
+          subOsc.stop(now + 1.05);
+
+          const bufferSize = Math.floor(this.ctx.sampleRate * 0.9);
+          const noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+          const output = noiseBuffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            output[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * 0.28));
+          }
+          const noise = this.ctx.createBufferSource();
+          noise.buffer = noiseBuffer;
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(950, now);
+          filter.frequency.exponentialRampToValueAtTime(140, now + 0.85);
+          const noiseGain = this.ctx.createGain();
+          noiseGain.gain.setValueAtTime(0.35, now);
+          noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
+          noise.connect(filter);
+          filter.connect(noiseGain);
+          noiseGain.connect(this.ctx.destination);
+          noise.start(now);
+        } catch (err) {}
+      }
+
+      playSectorComplete() {
+        if (this.muted || !this.ctx) return;
+        try {
+          const chord = [523.25, 659.25, 783.99, 987.77, 1046.5];
+          chord.forEach((freq, i) => {
+            const now = this.ctx.currentTime + i * 0.09;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.15, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.58);
+          });
+        } catch (err) {}
+      }
+    }
+
+    const audio = new HeliAudioEngine();
+
+    // =========================================================================
+    // 3. PROCEDURAL TEXTURES (Sky Dome, Buildings, Roads, Crowds, Horizon)
+    // =========================================================================
+    function createSkyDomeTexture(topHex, bottomHex, isNight) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 64;
+      canvas.height = 256;
+      const ctx = canvas.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, 0, 256);
+      grad.addColorStop(0, '#' + topHex.toString(16).padStart(6, '0'));
+      grad.addColorStop(0.68, '#' + bottomHex.toString(16).padStart(6, '0'));
+      grad.addColorStop(1, '#' + bottomHex.toString(16).padStart(6, '0'));
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 64, 256);
+
+      if (isNight) {
+        ctx.fillStyle = 'rgba(248, 250, 252, 0.72)';
+        for (let i = 0; i < 48; i++) {
+          ctx.fillRect((i * 19) % 62, (i * 11) % 120, 1.5, 1.5);
+        }
+      }
+      return new THREE.CanvasTexture(canvas);
+    }
+
+    function createBuildingTexture(isNight, paletteIndex) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 128;
+      canvas.height = 256;
+      const ctx = canvas.getContext('2d');
+
+      const facades = ['#1e293b', '#334155', '#27303f', '#1f2937', '#293548'];
+      ctx.fillStyle = facades[paletteIndex % facades.length];
+      ctx.fillRect(0, 0, 128, 256);
+
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
+      ctx.fillRect(0, 0, 6, 256);
+      ctx.fillRect(122, 0, 6, 256);
+
+      const cols = 4;
+      const rows = 10;
+      const padX = 12;
+      const padY = 10;
+      const winW = 18;
+      const winH = 14;
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const x = padX + c * (winW + 10);
+          const y = padY + r * (winH + 10);
+          const litChance = isNight ? 0.55 : 0.24;
+          const isLit = Math.random() < litChance;
+          if (isLit) {
+            ctx.fillStyle = isNight
+              ? (Math.random() > 0.25 ? '#fde68a' : '#7dd3fc')
+              : '#bae6fd';
+          } else {
+            ctx.fillStyle = isNight ? '#0f172a' : '#38bdf8';
+            ctx.globalAlpha = isNight ? 0.9 : 0.38;
+          }
+          ctx.fillRect(x, y, winW, winH);
+          ctx.globalAlpha = 1.0;
+        }
+      }
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    function createCityGroundTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(0, 0, 512, 512);
+
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(42, 42, 428, 428);
+
+      ctx.fillStyle = '#1e3a2f';
+      ctx.fillRect(64, 64, 384, 384);
+
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([18, 16]);
+      ctx.beginPath();
+      ctx.moveTo(21, 0);
+      ctx.lineTo(21, 512);
+      ctx.moveTo(0, 21);
+      ctx.lineTo(512, 21);
+      ctx.stroke();
+
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#e2e8f0';
+      for (let i = 48; i < 110; i += 14) {
+        ctx.fillRect(8, i, 26, 6);
+        ctx.fillRect(i, 8, 6, 26);
+      }
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(14, 14);
+      return tex;
+    }
+
+    function createStorefrontTexture(styleIndex, isNight) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 128;
+      const ctx = canvas.getContext('2d');
+
+      const wallColors = ['#7c2d12', '#475569', '#3f3f46', '#1e3a8a', '#78350f', '#334155'];
+      const awningColors = ['#dc2626', '#0284c7', '#d97706', '#059669', '#7c3aed', '#ea580c'];
+      ctx.fillStyle = wallColors[styleIndex % wallColors.length];
+      ctx.fillRect(0, 0, 256, 128);
+
+      for (let x = 18; x < 235; x += 46) {
+        ctx.fillStyle = isNight ? '#fef08a' : '#bae6fd';
+        ctx.fillRect(x, 14, 26, 28);
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x, 14, 26, 28);
+      }
+
+      const awColor = awningColors[styleIndex % awningColors.length];
+      for (let x = 0; x < 256; x += 16) {
+        ctx.fillStyle = (x / 16) % 2 === 0 ? awColor : '#f8fafc';
+        ctx.fillRect(x, 54, 16, 14);
+      }
+
+      ctx.fillStyle = isNight ? '#fde68a' : '#7dd3fc';
+      ctx.fillRect(16, 74, 82, 42);
+      ctx.fillRect(156, 74, 82, 42);
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(112, 74, 32, 54);
+
+      return new THREE.CanvasTexture(canvas);
+    }
+
+    function createTexturedCrowdMaterial(variant) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 128;
+      canvas.height = 128;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, 128, 128);
+
+      const outfits = [
+        ['#f97316', '#0284c7'],
+        ['#eab308', '#ec4899'],
+        ['#22c55e', '#6366f1'],
+        ['#ef4444', '#14b8a6']
+      ];
+      const pair = outfits[variant % outfits.length];
+      const positions = [34, 64, 92];
+
+      positions.forEach((px, idx) => {
+        const hScale = idx === 1 ? 0.92 : 1.0;
+        const shirt = idx === 2 ? '#f8fafc' : pair[idx % 2];
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.45)';
+        ctx.beginPath();
+        ctx.ellipse(px, 122, 11, 4, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(px - 6, 92, 5, 28);
+        ctx.fillRect(px + 1, 92, 5, 28);
+
+        ctx.fillStyle = shirt;
+        ctx.fillRect(px - 8, 64 + (1 - hScale) * 20, 16, 28 * hScale);
+
+        ctx.fillStyle = '#fdba74';
+        ctx.beginPath();
+        ctx.arc(px, 54 + (1 - hScale) * 20, 7.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = idx % 2 === 0 ? '#1e293b' : '#78350f';
+        ctx.beginPath();
+        ctx.arc(px, 51 + (1 - hScale) * 20, 7.5, Math.PI, Math.PI * 2);
+        ctx.fill();
+      });
+
+      const tex = new THREE.CanvasTexture(canvas);
+      return new THREE.SpriteMaterial({ map: tex, transparent: true });
+    }
+
+    function createHorizonSkylineTexture(isNight) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 2048;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, 2048, 512);
+
+      const mistGrad = ctx.createLinearGradient(0, 56, 0, 475);
+      if (isNight) {
+        mistGrad.addColorStop(0, 'rgba(15, 23, 42, 0.0)');
+        mistGrad.addColorStop(0.45, 'rgba(30, 41, 59, 0.42)');
+        mistGrad.addColorStop(0.82, 'rgba(15, 23, 42, 0.78)');
+        mistGrad.addColorStop(1, 'rgba(9, 13, 22, 0.96)');
+      } else {
+        mistGrad.addColorStop(0, 'rgba(224, 242, 254, 0.0)');
+        mistGrad.addColorStop(0.48, 'rgba(186, 230, 253, 0.34)');
+        mistGrad.addColorStop(0.84, 'rgba(148, 163, 184, 0.62)');
+        mistGrad.addColorStop(1, 'rgba(100, 116, 139, 0.85)');
+      }
+      ctx.fillStyle = mistGrad;
+      ctx.fillRect(0, 56, 2048, 420);
+
+      let fx = 0;
+      let fIdx = 0;
+      while (fx < 2048) {
+        const fw = 22 + ((fIdx * 17) % 34);
+        const fh = 110 + ((fIdx * 43) % 210);
+        const fy = 435 - fh;
+        ctx.fillStyle = isNight ? 'rgba(51, 65, 85, 0.48)' : 'rgba(148, 163, 184, 0.42)';
+        ctx.fillRect(fx, fy, fw - 3, fh);
+
+        if (fIdx % 4 === 0) {
+          ctx.fillRect(fx + fw * 0.25, fy - 28, fw * 0.5, 28);
+          ctx.fillRect(fx + fw * 0.47, fy - 64, 2.5, 36);
+        }
+
+        if (fIdx % 12 === 3) {
+          const spanW = 220;
+          ctx.strokeStyle = isNight ? 'rgba(100, 116, 139, 0.45)' : 'rgba(148, 163, 184, 0.45)';
+          ctx.lineWidth = 3;
+          ctx.strokeRect(fx + 10, 245, 10, 190);
+          ctx.strokeRect(fx + spanW - 20, 245, 10, 190);
+          ctx.beginPath();
+          ctx.moveTo(fx - 25, 365);
+          ctx.lineTo(fx + spanW + 25, 365);
+          ctx.moveTo(fx + 15, 250);
+          ctx.quadraticCurveTo(fx + spanW / 2, 352, fx + spanW - 15, 250);
+          ctx.stroke();
+        }
+
+        fx += fw;
+        fIdx++;
+      }
+
+      let mx = 0;
+      let mIdx = 0;
+      while (mx < 2048) {
+        const mw = 32 + ((mIdx * 23) % 42);
+        const mh = 85 + ((mIdx * 53) % 215);
+        const my = 442 - mh;
+        const sideW = Math.max(8, Math.round(mw * 0.26));
+
+        ctx.fillStyle = isNight
+          ? (mIdx % 2 === 0 ? 'rgba(15, 23, 42, 0.85)' : 'rgba(30, 41, 59, 0.85)')
+          : (mIdx % 2 === 0 ? 'rgba(71, 85, 105, 0.72)' : 'rgba(100, 116, 139, 0.72)');
+        ctx.fillRect(mx, my, mw - sideW, mh);
+
+        ctx.fillStyle = isNight ? 'rgba(2, 6, 23, 0.85)' : 'rgba(51, 65, 85, 0.72)';
+        ctx.fillRect(mx + mw - sideW, my + 4, sideW - 2, mh - 4);
+
+        ctx.fillStyle = isNight ? 'rgba(51, 65, 85, 0.8)' : 'rgba(100, 116, 139, 0.75)';
+        ctx.fillRect(mx + 4, my - 10, mw - sideW - 8, 10);
+        if (mIdx % 3 === 0) {
+          ctx.fillStyle = 'rgba(239, 68, 68, 0.75)';
+          ctx.fillRect(mx + (mw - sideW) * 0.5 - 2, my - 15, 4, 4);
+        }
+
+        for (let wy = my + 12; wy < 428; wy += 12) {
+          for (let wx = mx + 5; wx < mx + mw - sideW - 6; wx += 8) {
+            const lit = ((wx * 3 + wy + mIdx) % 4 === 0);
+            ctx.fillStyle = lit
+              ? (isNight ? 'rgba(253, 224, 71, 0.62)' : 'rgba(224, 242, 254, 0.45)')
+              : (isNight ? 'rgba(15, 23, 42, 0.65)' : 'rgba(56, 189, 248, 0.16)');
+            ctx.fillRect(wx, wy, 4, 7);
+          }
+        }
+
+        mx += mw + 5;
+        mIdx++;
+      }
+
+      const parkGrad = ctx.createLinearGradient(0, 434, 0, 512);
+      if (isNight) {
+        parkGrad.addColorStop(0, 'rgba(6, 78, 59, 0.55)');
+        parkGrad.addColorStop(1, 'rgba(2, 44, 34, 0.85)');
+      } else {
+        parkGrad.addColorStop(0, 'rgba(34, 197, 94, 0.45)');
+        parkGrad.addColorStop(1, 'rgba(21, 128, 61, 0.72)');
+      }
+      ctx.fillStyle = parkGrad;
+      ctx.fillRect(0, 434, 2048, 78);
+
+      ctx.fillStyle = isNight ? 'rgba(30, 41, 59, 0.75)' : 'rgba(71, 85, 105, 0.65)';
+      ctx.fillRect(0, 476, 2048, 36);
+
+      ctx.strokeStyle = isNight ? 'rgba(148, 163, 184, 0.5)' : 'rgba(241, 245, 249, 0.65)';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      for (let px = 0; px <= 2048; px += 32) {
+        const py = 456 + Math.sin(px * 0.015) * 10;
+        if (px === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(245, 158, 11, 0.65)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([16, 14]);
+      ctx.beginPath();
+      ctx.moveTo(0, 494);
+      ctx.lineTo(2048, 494);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      for (let tx = 18; tx < 2048; tx += 44) {
+        const treeY = 446 + ((tx * 7) % 16);
+        ctx.fillStyle = 'rgba(69, 26, 3, 0.55)';
+        ctx.fillRect(tx - 2, treeY, 4, 12);
+        ctx.fillStyle = isNight ? 'rgba(6, 95, 70, 0.6)' : 'rgba(22, 163, 74, 0.55)';
+        ctx.beginPath();
+        ctx.arc(tx, treeY - 2, 11, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.ClampToEdgeWrapping;
+      tex.repeat.set(4, 1);
+      return tex;
+    }
+
+    // =========================================================================
+    // 4. DEFENSIVE THREE.JS SCENE & SCULPTED 3D HELICOPTER BUILDER
+    // =========================================================================
+    const container = document.getElementById('game-container');
+    let scene = null;
+    let camera = null;
+    let renderer = null;
+    let skyDomeMat = null;
+    let hemiLight = null;
+    let dirLight = null;
+    let levelGroup = null;
+    let heli = null;
+
+    function createRescueHelicopter() {
+      const root = new THREE.Group();
+
+      const bodyRedMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.24, metalness: 0.28 });
+      const darkTrimMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.42, metalness: 0.62 });
+      const whiteStripeMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.28, metalness: 0.18 });
+      const chromeMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.16, metalness: 0.88 });
+      const canopyMat = new THREE.MeshStandardMaterial({
+        color: 0x38bdf8,
+        roughness: 0.06,
+        metalness: 0.88,
+        transparent: true,
+        opacity: 0.56
+      });
+      const rotorBladeMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.3, metalness: 0.7 });
+
+      const makeSmoothCapsule = (radius, length, mat) => {
+        const grp = new THREE.Group();
+        const cyl = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, length, 24), mat);
+        const capTop = new THREE.Mesh(new THREE.SphereGeometry(radius, 24, 16), mat);
+        capTop.position.y = length / 2;
+        const capBot = new THREE.Mesh(new THREE.SphereGeometry(radius, 24, 16), mat);
+        capBot.position.y = -length / 2;
+        grp.add(cyl, capTop, capBot);
+        return grp;
+      };
+
+      const hullPoints = [
+        new THREE.Vector2(0.02, -2.55),
+        new THREE.Vector2(0.55, -2.1),
+        new THREE.Vector2(1.08, -1.2),
+        new THREE.Vector2(1.26, -0.1),
+        new THREE.Vector2(1.22, 1.05),
+        new THREE.Vector2(1.02, 2.05),
+        new THREE.Vector2(0.62, 2.78),
+        new THREE.Vector2(0.02, 3.12)
+      ];
+      const hullGeo = new THREE.LatheGeometry(hullPoints, 32);
+      hullGeo.rotateX(Math.PI / 2);
+      const cabin = new THREE.Mesh(hullGeo, bodyRedMat);
+      cabin.scale.set(1.04, 0.88, 1.0);
+      cabin.position.set(0, 0.28, 0.05);
+      cabin.castShadow = true;
+      root.add(cabin);
+
+      const bellyPod = new THREE.Mesh(new THREE.SphereGeometry(1.02, 24, 18), darkTrimMat);
+      bellyPod.scale.set(0.96, 0.34, 1.85);
+      bellyPod.position.set(0, -0.58, 0.18);
+      root.add(bellyPod);
+
+      const stripeBand = new THREE.Mesh(new THREE.TorusGeometry(1.21, 0.13, 14, 36), whiteStripeMat);
+      stripeBand.rotation.y = Math.PI / 2;
+      stripeBand.scale.set(1.0, 0.88, 1.04);
+      stripeBand.position.set(0, 0.24, -0.05);
+      root.add(stripeBand);
+
+      [-1.18, 1.18].forEach(sx => {
+        const winFrame = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.055, 12, 24), darkTrimMat);
+        winFrame.rotation.y = Math.PI / 2;
+        winFrame.scale.set(1.35, 0.72, 1);
+        winFrame.position.set(sx, 0.52, -0.25);
+
+        const winPane = new THREE.Mesh(new THREE.SphereGeometry(0.44, 16, 12), canopyMat);
+        winPane.scale.set(0.14, 0.72, 1.32);
+        winPane.position.set(sx * 0.99, 0.52, -0.25);
+        root.add(winFrame, winPane);
+      });
+
+      const noseLower = new THREE.Mesh(new THREE.SphereGeometry(1.08, 24, 18), bodyRedMat);
+      noseLower.scale.set(0.98, 0.68, 1.28);
+      noseLower.position.set(0, -0.04, 2.28);
+      root.add(noseLower);
+
+      const canopyDome = new THREE.Mesh(new THREE.SphereGeometry(1.06, 28, 20), canopyMat);
+      canopyDome.scale.set(0.96, 0.82, 1.24);
+      canopyDome.position.set(0, 0.52, 2.15);
+      root.add(canopyDome);
+
+      const browRing = new THREE.Mesh(new THREE.TorusGeometry(0.98, 0.045, 10, 28), darkTrimMat);
+      browRing.rotation.x = Math.PI / 2.25;
+      browRing.position.set(0, 0.58, 2.12);
+      root.add(browRing);
+
+      const avionicsConsole = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.66, 0.34, 18), darkTrimMat);
+      avionicsConsole.scale.set(1.05, 1, 0.55);
+      avionicsConsole.position.set(0, 0.16, 2.32);
+      const avionicsGlow = new THREE.Mesh(
+        new THREE.SphereGeometry(0.24, 12, 12),
+        new THREE.MeshBasicMaterial({ color: 0x22c55e })
+      );
+      avionicsGlow.scale.set(1.8, 0.45, 0.25);
+      avionicsGlow.position.set(0, 0.32, 2.14);
+      root.add(avionicsConsole, avionicsGlow);
+
+      [-0.42, 0.42].forEach(px => {
+        const seatBack = makeSmoothCapsule(0.21, 0.44, darkTrimMat);
+        seatBack.position.set(px, 0.24, 1.48);
+        seatBack.rotation.x = -0.15;
+
+        const pilotTorso = makeSmoothCapsule(0.19, 0.36, bodyRedMat);
+        pilotTorso.position.set(px, 0.26, 1.66);
+
+        const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.21, 18, 16), whiteStripeMat);
+        helmet.position.set(px, 0.62, 1.72);
+
+        const visor = new THREE.Mesh(new THREE.SphereGeometry(0.215, 16, 12, 0, Math.PI, 0, Math.PI * 0.6), darkTrimMat);
+        visor.position.set(px, 0.62, 1.73);
+        visor.rotation.x = Math.PI / 2;
+        root.add(seatBack, pilotTorso, helmet, visor);
+      });
+
+      [-0.56, 0.56].forEach(nx => {
+        const nacelle = makeSmoothCapsule(0.34, 1.75, bodyRedMat);
+        nacelle.rotation.x = Math.PI / 2;
+        nacelle.position.set(nx, 1.28, -0.05);
+
+        const intakeRing = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.055, 12, 24), darkTrimMat);
+        intakeRing.position.set(nx, 1.28, 1.18);
+
+        const intakeCore = new THREE.Mesh(new THREE.CircleGeometry(0.23, 20), chromeMat);
+        intakeCore.position.set(nx, 1.28, 1.16);
+
+        const exhaust = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 0.48, 18), chromeMat);
+        exhaust.rotation.x = Math.PI / 2 - 0.18;
+        exhaust.position.set(nx, 1.32, -1.24);
+        root.add(nacelle, intakeRing, intakeCore, exhaust);
+      });
+
+      const tailBoom = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.56, 5.4, 24), bodyRedMat);
+      tailBoom.rotation.x = Math.PI / 2;
+      tailBoom.position.set(0, 0.44, -4.35);
+      tailBoom.castShadow = true;
+      root.add(tailBoom);
+
+      const tailStripe = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.39, 0.48, 24), whiteStripeMat);
+      tailStripe.rotation.x = Math.PI / 2;
+      tailStripe.position.set(0, 0.44, -4.82);
+      root.add(tailStripe);
+
+      const hStab = makeSmoothCapsule(0.08, 2.1, bodyRedMat);
+      hStab.rotation.z = Math.PI / 2;
+      hStab.scale.set(1, 1, 2.6);
+      hStab.position.set(0, 0.44, -5.85);
+      [-1.18, 1.18].forEach(wx => {
+        const winglet = makeSmoothCapsule(0.06, 0.52, whiteStripeMat);
+        winglet.position.set(wx, 0.48, -5.85);
+        root.add(winglet);
+      });
+      root.add(hStab);
+
+      const vFin = makeSmoothCapsule(0.16, 1.48, bodyRedMat);
+      vFin.position.set(0, 1.18, -6.72);
+      vFin.rotation.x = -0.26;
+      root.add(vFin);
+
+      const tailShroud = new THREE.Mesh(new THREE.TorusGeometry(0.78, 0.13, 16, 32), bodyRedMat);
+      tailShroud.rotation.y = Math.PI / 2;
+      tailShroud.position.set(0, 0.62, -6.92);
+      root.add(tailShroud);
+
+      const tailRotor = new THREE.Group();
+      tailRotor.position.set(0, 0.62, -6.92);
+      for (let b = 0; b < 4; b++) {
+        const bladeHolder = new THREE.Group();
+        bladeHolder.rotation.x = (b * Math.PI) / 2;
+        const blade = makeSmoothCapsule(0.065, 1.18, rotorBladeMat);
+        blade.scale.set(0.35, 1, 1.35);
+        bladeHolder.add(blade);
+        tailRotor.add(bladeHolder);
+      }
+      root.add(tailRotor);
+
+      const tailBeacon = new THREE.Mesh(
+        new THREE.SphereGeometry(0.16, 14, 14),
+        new THREE.MeshBasicMaterial({ color: 0xff3b30 })
+      );
+      tailBeacon.position.set(0, 2.04, -6.95);
+      root.add(tailBeacon);
+
+      [-1.15, 1.15].forEach(sx => {
+        const skid = makeSmoothCapsule(0.075, 4.7, chromeMat);
+        skid.rotation.x = Math.PI / 2;
+        skid.position.set(sx, -1.18, 0.25);
+        root.add(skid);
+
+        const frontCurve = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.075, 12, 20, Math.PI * 0.55), chromeMat);
+        frontCurve.rotation.y = Math.PI / 2;
+        frontCurve.position.set(sx, -0.74, 2.55);
+        root.add(frontCurve);
+
+        const rearCurve = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.075, 12, 20, Math.PI * 0.45), chromeMat);
+        rearCurve.rotation.y = Math.PI / 2;
+        rearCurve.rotation.x = Math.PI * 0.65;
+        rearCurve.position.set(sx, -0.92, -2.05);
+        root.add(rearCurve);
+
+        const stepBar = makeSmoothCapsule(0.055, 1.55, darkTrimMat);
+        stepBar.rotation.x = Math.PI / 2;
+        stepBar.position.set(sx * 1.08, -0.82, -0.1);
+        root.add(stepBar);
+
+        [-0.95, 1.35].forEach(sz => {
+          const strut = makeSmoothCapsule(0.055, 0.78, darkTrimMat);
+          strut.position.set(sx * 0.88, -0.82, sz);
+          strut.rotation.z = sx > 0 ? -0.34 : 0.34;
+          root.add(strut);
+        });
+      });
+
+      const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.22, 0.78, 20), chromeMat);
+      mast.position.set(0, 1.62, 0.1);
+      const swashplate = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.38, 0.14, 24), darkTrimMat);
+      swashplate.position.set(0, 1.76, 0.1);
+      root.add(mast, swashplate);
+
+      const mainRotor = new THREE.Group();
+      mainRotor.position.set(0, 1.98, 0.1);
+
+      const hubCap = new THREE.Mesh(new THREE.SphereGeometry(0.36, 20, 16), darkTrimMat);
+      hubCap.scale.set(1, 0.58, 1);
+      mainRotor.add(hubCap);
+
+      for (let i = 0; i < 4; i++) {
+        const bladeHolder = new THREE.Group();
+        bladeHolder.rotation.y = (i * Math.PI) / 2;
+
+        const blade = makeSmoothCapsule(0.14, 5.8, rotorBladeMat);
+        blade.rotation.z = Math.PI / 2;
+        blade.scale.set(1, 1, 1.85);
+        blade.position.x = 3.25;
+        blade.castShadow = true;
+
+        const tip = new THREE.Mesh(
+          new THREE.SphereGeometry(0.16, 14, 12),
+          new THREE.MeshBasicMaterial({ color: 0xf97316 })
+        );
+        tip.scale.set(1.4, 0.25, 1.85);
+        tip.position.x = 6.2;
+
+        bladeHolder.add(blade, tip);
+        mainRotor.add(bladeHolder);
+      }
+
+      const blurDisc = new THREE.Mesh(
+        new THREE.CircleGeometry(6.4, 36),
+        new THREE.MeshBasicMaterial({
+          color: 0xe2e8f0,
+          transparent: true,
+          opacity: 0.14,
+          side: THREE.DoubleSide
+        })
+      );
+      blurDisc.rotation.x = Math.PI / 2;
+      mainRotor.add(blurDisc);
+      root.add(mainRotor);
+
+      const turret = new THREE.Mesh(new THREE.SphereGeometry(0.26, 16, 14), darkTrimMat);
+      turret.position.set(0, -0.68, 2.45);
+      root.add(turret);
+
+      const searchLight = new THREE.SpotLight(0xfffbeb, 2.4, 130, Math.PI / 5.5, 0.45, 1.1);
+      searchLight.position.set(0, -0.75, 2.45);
+      const searchTarget = new THREE.Object3D();
+      searchTarget.position.set(0, -35, 12);
+      root.add(searchLight, searchTarget);
+      searchLight.target = searchTarget;
+
+      const beamCone = new THREE.Mesh(
+        new THREE.ConeGeometry(8.5, 36, 24, 1, true),
+        new THREE.MeshBasicMaterial({
+          color: 0xfef08a,
+          transparent: true,
+          opacity: 0.08,
+          side: THREE.DoubleSide,
+          depthWrite: false
+        })
+      );
+      beamCone.position.set(0, -18.5, 4.5);
+      beamCone.rotation.x = -0.18;
+      root.add(beamCone);
+
+      const hoistGroup = new THREE.Group();
+      hoistGroup.position.set(1.24, -0.22, 0.1);
+      hoistGroup.visible = false;
+
+      const cableMesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.035, 0.035, 1, 10),
+        chromeMat
+      );
+      const rescueBasket = new THREE.Group();
+      const basketFrame = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.65, 0.52, 0.75, 18, 1, true),
+        new THREE.MeshStandardMaterial({ color: 0xf97316, side: THREE.DoubleSide, roughness: 0.4 })
+      );
+      const basketRim = new THREE.Mesh(
+        new THREE.TorusGeometry(0.65, 0.045, 10, 24),
+        chromeMat
+      );
+      basketRim.rotation.x = Math.PI / 2;
+      basketRim.position.y = 0.36;
+      const basketFloor = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.52, 0.52, 0.08, 18),
+        darkTrimMat
+      );
+      basketFloor.position.y = -0.35;
+      rescueBasket.add(basketFrame, basketRim, basketFloor);
+
+      hoistGroup.add(cableMesh, rescueBasket);
+      root.add(hoistGroup);
+
+      return {
+        root,
+        mainRotor,
+        tailRotor,
+        tailBeacon,
+        searchLight,
+        beamCone,
+        hoistGroup,
+        cableMesh,
+        rescueBasket
+      };
+    }
+
+    function initThreeScene() {
+      if (!window.THREE || renderer) return !!renderer;
+      try {
+        scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x93c5fd);
+        scene.fog = new THREE.FogExp2(0x93c5fd, 0.0018);
+
+        camera = new THREE.PerspectiveCamera(60, Math.max(1, window.innerWidth) / Math.max(1, window.innerHeight), 0.5, 900);
+        camera.position.set(0, 46, 98);
+
+        renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        container.innerHTML = '';
+        container.appendChild(renderer.domElement);
+
+        skyDomeMat = new THREE.MeshBasicMaterial({
+          map: createSkyDomeTexture(0x1d4ed8, 0x93c5fd, false),
+          side: THREE.BackSide,
+          depthWrite: false
+        });
+        const skyDome = new THREE.Mesh(new THREE.SphereGeometry(520, 32, 24), skyDomeMat);
+        scene.add(skyDome);
+
+        // Soft, drifting cloud banks at several heights and distances.
+        const cloudMat = new THREE.MeshBasicMaterial({
+          color: 0xf8fbff, transparent: true, opacity: 0.76,
+          depthWrite: false, side: THREE.DoubleSide
+        });
+        const cloudShadeMat = new THREE.MeshBasicMaterial({
+          color: 0xcbd9e8, transparent: true, opacity: 0.22,
+          depthWrite: false
+        });
+        for (let c = 0; c < 15; c++) {
+          const cloud = new THREE.Group();
+          const puffCount = 5 + (c % 4);
+          const spread = 5 + (c % 3) * 2.2;
+          for (let k = 0; k < puffCount; k++) {
+            const r = 3.2 + ((c * 7 + k * 3) % 5) * 0.72;
+            const puff = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 9), k % 3 === 0 ? cloudShadeMat : cloudMat);
+            puff.position.set((k - (puffCount - 1) / 2) * spread * 0.58,
+              Math.sin(k * 1.7 + c) * 1.25, Math.cos(k * 2.1 + c) * 2.1);
+            puff.scale.set(1.35, 0.48 + (k % 2) * 0.12, 0.78);
+            cloud.add(puff);
+          }
+          cloud.position.set(-210 + ((c * 83) % 420), 92 + (c % 4) * 10, -190 + ((c * 127) % 380));
+          cloud.rotation.y = (c % 8) * 0.38;
+          scene.add(cloud);
+          skyClouds.push({ group: cloud, speed: 1.1 + (c % 5) * 0.42, drift: Math.sin(c * 2.4) * 0.16, phase: c * 1.7 });
+        }
+
+        hemiLight = new THREE.HemisphereLight(0xffffff, 0x1e293b, 0.9);
+        scene.add(hemiLight);
+
+        dirLight = new THREE.DirectionalLight(0xfffbeb, 1.15);
+        dirLight.position.set(85, 160, 75);
+        dirLight.castShadow = true;
+        dirLight.shadow.mapSize.width = 2048;
+        dirLight.shadow.mapSize.height = 2048;
+        dirLight.shadow.camera.near = 10;
+        dirLight.shadow.camera.far = 420;
+        const shadowBound = 165;
+        dirLight.shadow.camera.left = -shadowBound;
+        dirLight.shadow.camera.right = shadowBound;
+        dirLight.shadow.camera.top = shadowBound;
+        dirLight.shadow.camera.bottom = -shadowBound;
+        scene.add(dirLight);
+
+        levelGroup = new THREE.Group();
+        scene.add(levelGroup);
+
+        heli = createRescueHelicopter();
+        scene.add(heli.root);
+
+        renderer.domElement.addEventListener('mousedown', (e) => {
+          isDraggingCam = true;
+          prevMouseX = e.clientX;
+          prevMouseY = e.clientY;
+        });
+
+        return true;
+      } catch (err) {
+        console.warn('WebGL fallback active:', err);
+        renderer = null;
+        return false;
+      }
+    }
+
+    // =========================================================================
+    // 5. 4-PROPELLER QUADCOPTER PATROL DRONE BUILDER
+    // =========================================================================
+    function createPatrolQuadcopter() {
+      const group = new THREE.Group();
+
+      const carbonMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.42, metalness: 0.65 });
+      const shellMat = new THREE.MeshStandardMaterial({ color: 0xea580c, roughness: 0.35, metalness: 0.3 });
+      const propMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.3, metalness: 0.5 });
+      const propBlurMat = new THREE.MeshBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.24, side: THREE.DoubleSide });
+
+      const body = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.44, 1.45), carbonMat);
+      const topShell = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.24, 1.15), shellMat);
+      topShell.position.y = 0.28;
+      group.add(body, topShell);
+
+      const camPod = new THREE.Mesh(new THREE.SphereGeometry(0.26, 12, 12), carbonMat);
+      camPod.position.set(0, -0.14, 0.72);
+      const camLens = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.14, 0.14, 0.12, 12),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+      );
+      camLens.rotation.x = Math.PI / 2;
+      camLens.position.set(0, -0.14, 0.94);
+      group.add(camPod, camLens);
+
+      [-0.55, 0.55].forEach(lx => {
+        const legFront = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.55, 6), carbonMat);
+        legFront.position.set(lx, -0.42, 0.4);
+        const legRear = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.55, 6), carbonMat);
+        legRear.position.set(lx, -0.42, -0.4);
+        const runner = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 1.35, 8), carbonMat);
+        runner.rotation.x = Math.PI / 2;
+        runner.position.set(lx, -0.68, 0);
+        group.add(legFront, legRear, runner);
+      });
+
+      const rotors = [];
+      const strobes = [];
+      const armAngles = [Math.PI / 4, (3 * Math.PI) / 4, -(3 * Math.PI) / 4, -Math.PI / 4];
+
+      armAngles.forEach((ang, idx) => {
+        const armHolder = new THREE.Group();
+        armHolder.rotation.y = ang;
+
+        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.12, 1.85), carbonMat);
+        arm.position.z = 0.92;
+        armHolder.add(arm);
+
+        const motorPod = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.22, 0.34, 12), carbonMat);
+        motorPod.position.set(0, 0.12, 1.75);
+        armHolder.add(motorPod);
+
+        const strobe = new THREE.Mesh(
+          new THREE.SphereGeometry(0.11, 8, 8),
+          new THREE.MeshBasicMaterial({ color: idx < 2 ? 0xef4444 : 0xfbbf24 })
+        );
+        strobe.position.set(0, -0.08, 1.75);
+        armHolder.add(strobe);
+        strobes.push(strobe);
+
+        const rotorPivot = new THREE.Group();
+        rotorPivot.position.set(0, 0.33, 1.75);
+
+        const bladeA = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.025, 0.14), propMat);
+        const bladeB = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.025, 1.65), propMat);
+        const disc = new THREE.Mesh(new THREE.CircleGeometry(0.84, 20), propBlurMat);
+        disc.rotation.x = Math.PI / 2;
+
+        rotorPivot.add(bladeA, bladeB, disc);
+        armHolder.add(rotorPivot);
+        group.add(armHolder);
+
+        rotors.push({ pivot: rotorPivot, dir: idx % 2 === 0 ? 1 : -1 });
+      });
+
+      return { group, rotors, strobes };
+    }
+
+    // =========================================================================
+    // 6. FLIGHT STATE, KEYBOARD & MOBILE TOUCH CONTROLS
+    // =========================================================================
+    const state = {
+      status: 'menu',
+      sectorIndex: 0,
+      unlockedSectors: 1,
+      pos: { x: 0, y: 34, z: 78 },
+      vel: { x: 0, y: 0, z: 0 },
+      yaw: Math.PI,
+      pitchAngle: 0,
+      rollAngle: 0,
+      camYawOffset: 0,
+      camPitchOffset: 0.18,
+      timeLeft: 150,
+      hull: 100,
+      buildingHits: 0,
+      maxBuildingHits: 3,
+      fuel: 100,
+      score: 0,
+      rescuedCount: 0,
+      onboardCount: 0,
+      maxCapacity: MAX_CABIN_CAPACITY,
+      totalCitizens: 3,
+      combo: 1,
+      comboTimer: 0,
+      damageCooldown: 0,
+      buildingHitCooldown: 0,
+      cameraShake: 0,
+      explosionTimer: 0,
+      searchlightOn: true
+    };
+
+    try {
+      state.unlockedSectors = parseInt(localStorage.getItem('skyline_heli_unlocked') || '1', 10) || 1;
+    } catch (err) {}
+
+    const keys = {};
+    const touchInput = { x: 0, y: 0, climb: 0, yaw: 0 };
+
+    window.addEventListener('keydown', (e) => {
+      keys[e.code] = true;
+      if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
+        if (gameState.running) e.preventDefault();
+      }
+      if (e.code === 'KeyP' || e.code === 'Escape') {
+        if (gameState.started && (state.status === 'playing' || state.status === 'paused')) {
+          togglePause();
+        }
+      }
+      if (e.code === 'KeyF' && gameState.running && fireMissionActive) waterSprayActive = true;
+      if (e.code === 'KeyL' && gameState.running && heli) {
+        state.searchlightOn = !state.searchlightOn;
+        heli.searchLight.visible = state.searchlightOn;
+        heli.beamCone.visible = state.searchlightOn;
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      keys[e.code] = false;
+      if (e.code === 'KeyF') waterSprayActive = false;
+    });
+
+    let isDraggingCam = false;
+    let prevMouseX = 0;
+    let prevMouseY = 0;
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDraggingCam) return;
+      const dx = e.clientX - prevMouseX;
+      const dy = e.clientY - prevMouseY;
+      prevMouseX = e.clientX;
+      prevMouseY = e.clientY;
+      state.camYawOffset -= dx * 0.0065;
+      state.camPitchOffset = Math.max(-0.15, Math.min(0.65, state.camPitchOffset + dy * 0.005));
+    });
+
+    window.addEventListener('mouseup', () => {
+      isDraggingCam = false;
+    });
+
+    // Dual mobile flight sticks: left = cyclic pitch/roll; right = collective/yaw.
+    // Pointer events allow both thumbs to operate independently at the same time.
+    function bindFlightJoystick(zoneId, knobId, onAxes) {
+      const zone = document.getElementById(zoneId);
+      const knob = document.getElementById(knobId);
+      if (!zone || !knob) return;
+      let activePointer = null;
+      const move = (e) => {
+        if (activePointer !== e.pointerId) return;
+        const rect = zone.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const maxR = rect.width * 0.36;
+        let dx = e.clientX - cx;
+        let dy = e.clientY - cy;
+        const dist = Math.hypot(dx, dy);
+        if (dist > maxR) { dx = dx / dist * maxR; dy = dy / dist * maxR; }
+        knob.style.transform = `translate(${dx}px, ${dy}px)`;
+        onAxes(dx / maxR, dy / maxR);
+      };
+      zone.addEventListener('pointerdown', (e) => {
+        if (activePointer !== null) return;
+        e.preventDefault();
+        activePointer = e.pointerId;
+        try { zone.setPointerCapture(e.pointerId); } catch (err) {}
+        move(e);
+      });
+      zone.addEventListener('pointermove', move);
+      const release = (e) => {
+        if (activePointer !== e.pointerId) return;
+        activePointer = null;
+        onAxes(0, 0);
+        knob.style.transform = 'translate(0px, 0px)';
+      };
+      zone.addEventListener('pointerup', release);
+      zone.addEventListener('pointercancel', release);
+      zone.addEventListener('lostpointercapture', release);
+    }
+
+    bindFlightJoystick('joystick-zone', 'joystick-knob', (x, y) => {
+      touchInput.x = x; // left/right banks the helicopter
+      touchInput.y = y; // forward/back cyclic pitch
+    });
+    bindFlightJoystick('altitude-joystick-zone', 'altitude-joystick-knob', (x, y) => {
+      touchInput.yaw = -x;   // invert horizontal yaw: left turns left, right turns right
+      touchInput.climb = -y; // push up to climb, pull down to descend
+    });
+
+    // =========================================================================
+    // 7. SECTOR CITY BUILDER (Skyscrapers, Storefronts, H-Pad, Citizens)
+    // =========================================================================
+    let buildingColliders = [];
+    let citizens = [];
+    let drones = [];
+    let cranes = [];
+    let smokePlumes = [];
+    let buildingFires = [];
+    let skyClouds = [];
+    let waterStream = null;
+    let waterSprayActive = false;
+    let waterTarget = null;
+    let waterDroplets = [];
+    let fireMissionActive = false;
+    let activeMissionMode = 'both';
+    let pendingSectorIndex = 0;
+    let pendingDailyMission = false;
+    let fuelPickups = [];
+    let streetPedestrians = [];
+    let activeEffects = [];
+    let baseHelipad = null;
+
+    function registerBuildingCollider(x, z, width, depth, height, topPad = 0.25) {
+      buildingColliders.push({
+        x,
+        z,
+        width,
+        depth,
+        height,
+        topPad,
+        minX: x - width / 2,
+        maxX: x + width / 2,
+        minZ: z - depth / 2,
+        maxZ: z + depth / 2
+      });
+    }
+
+    function clearLevel() {
+      buildingColliders = [];
+      citizens = [];
+      drones = [];
+      cranes = [];
+      smokePlumes = [];
+      buildingFires = [];
+      fuelPickups = [];
+      streetPedestrians = [];
+      activeEffects = [];
+      baseHelipad = null;
+      if (!levelGroup) return;
+      while (levelGroup.children.length > 0) {
+        levelGroup.remove(levelGroup.children[0]);
+      }
+    }
+
+    function buildSector(index) {
+      const cfg = SECTORS[index] || SECTORS[0];
+      clearLevel();
+
+      if (initThreeScene() && scene && levelGroup) {
+        scene.background = new THREE.Color(cfg.skyBottom);
+        scene.fog = new THREE.FogExp2(cfg.fogColor, cfg.fogDensity);
+        if (skyDomeMat) {
+          skyDomeMat.map = createSkyDomeTexture(cfg.skyTop, cfg.skyBottom, cfg.isNight);
+          skyDomeMat.needsUpdate = true;
+        }
+        if (hemiLight) hemiLight.intensity = cfg.ambientIntensity;
+        if (dirLight) {
+          dirLight.color = new THREE.Color(cfg.sunColor);
+          dirLight.intensity = cfg.sunIntensity;
+        }
+
+        const groundTex = createCityGroundTexture();
+        const ground = new THREE.Mesh(
+          new THREE.PlaneGeometry(520, 520),
+          new THREE.MeshStandardMaterial({ map: groundTex, roughness: 0.88 })
+        );
+        ground.rotation.x = -Math.PI / 2;
+        ground.receiveShadow = true;
+        levelGroup.add(ground);
+
+        const textures = [0, 1, 2, 3, 4].map(i => createBuildingTexture(cfg.isNight, i));
+        const roofMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.8 });
+        const acMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.6 });
+        const avenueLines = [-108, -72, -36, 0, 36, 72, 108];
+
+        // Glowing Gold Base Helipad Drop-Off Zone + 3D Beacon Pillar
+        const padX = 0;
+        const padZ = 54;
+        const padGroup = new THREE.Group();
+        padGroup.position.set(padX, 0.18, padZ);
+
+        const padDeck = new THREE.Mesh(
+          new THREE.CylinderGeometry(9.6, 10.2, 0.36, 32),
+          new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 })
+        );
+        padGroup.add(padDeck);
+
+        const padRing = new THREE.Mesh(
+          new THREE.RingGeometry(7.2, 8.5, 32),
+          new THREE.MeshBasicMaterial({ color: 0xf59e0b, side: THREE.DoubleSide })
+        );
+        padRing.rotation.x = -Math.PI / 2;
+        padRing.position.y = 0.2;
+        padGroup.add(padRing);
+
+        const hBarMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+        const hLeft = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.08, 5.4), hBarMat);
+        hLeft.position.set(-1.95, 0.21, 0);
+        const hRight = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.08, 5.4), hBarMat);
+        hRight.position.set(1.95, 0.21, 0);
+        const hCross = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.08, 0.95), hBarMat);
+        hCross.position.set(0, 0.21, 0);
+        padGroup.add(hLeft, hRight, hCross);
+
+        const padBeaconBeam = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.5, 1.4, 48, 16, 1, true),
+          new THREE.MeshBasicMaterial({
+            color: 0xfbbf24,
+            transparent: true,
+            opacity: 0.2,
+            side: THREE.DoubleSide,
+            depthWrite: false
+          })
+        );
+        padBeaconBeam.position.y = 24;
+        padGroup.add(padBeaconBeam);
+
+        const padLights = [];
+        for (let i = 0; i < 12; i++) {
+          const ang = (i / 12) * Math.PI * 2;
+          const lamp = new THREE.Mesh(
+            new THREE.SphereGeometry(0.35, 8, 8),
+            new THREE.MeshBasicMaterial({ color: 0xfbbf24 })
+          );
+          lamp.position.set(Math.cos(ang) * 8.9, 0.36, Math.sin(ang) * 8.9);
+          padGroup.add(lamp);
+          padLights.push(lamp);
+        }
+
+        levelGroup.add(padGroup);
+        baseHelipad = { x: padX, z: padZ, padLights, padBeaconBeam, padRing };
+
+        const blockCenters = [-90, -54, -18, 18, 54, 90];
+        const candidates = [];
+        for (const bx of blockCenters) {
+          for (const bz of blockCenters) {
+            if (Math.hypot(bx - padX, bz - padZ) < 26) continue;
+            candidates.push({ x: bx, z: bz });
+          }
+        }
+        for (let i = candidates.length - 1; i > 0; i--) {
+          const j = (i * 7 + cfg.id * 13) % (i + 1);
+          [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+        }
+
+        const selectedBlocks = candidates.slice(0, Math.min(candidates.length, cfg.buildingCount));
+        const rooftopCandidates = [];
+
+        selectedBlocks.forEach((blk, idx) => {
+          const bw = 15 + ((idx * 5 + cfg.id) % 6);
+          const bd = 15 + ((idx * 3 + cfg.id * 2) % 6);
+          const bh = 18 + ((idx * 13 + cfg.id * 7) % Math.max(16, cfg.maxBuildingHeight - 16));
+
+          const tex = textures[idx % textures.length].clone();
+          tex.needsUpdate = true;
+          tex.repeat.set(Math.max(1, Math.round(bw / 10)), Math.max(1, Math.round(bh / 14)));
+          const sideMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.72 });
+
+          const tower = new THREE.Mesh(
+            new THREE.BoxGeometry(bw, bh, bd),
+            [sideMat, sideMat, roofMat, roofMat, sideMat, sideMat]
+          );
+          tower.position.set(blk.x, bh / 2, blk.z);
+          tower.castShadow = true;
+          tower.receiveShadow = true;
+          levelGroup.add(tower);
+
+          // Only the three marked mission buildings may burn. Every other
+          // building stays clear: no decorative flames, smoke, or fire glow.
+          const isFireMissionTarget = activeMissionMode === 'fires' && [3, 12, 23].includes(idx);
+          if (isFireMissionTarget) {
+            const fireGroup = new THREE.Group();
+            const facadeZ = blk.z + bd / 2 + 0.18;
+            const fireY = bh * (0.34 + (idx % 3) * 0.09);
+            fireGroup.position.set(blk.x + ((idx % 3) - 1) * bw * 0.18, fireY, facadeZ);
+            const flameMats = [
+              new THREE.MeshBasicMaterial({ color: 0xff2600, transparent: true, opacity: 0.94, blending: THREE.AdditiveBlending, depthWrite: false }),
+              new THREE.MeshBasicMaterial({ color: 0xff7a08, transparent: true, opacity: 0.96, blending: THREE.AdditiveBlending, depthWrite: false }),
+              new THREE.MeshBasicMaterial({ color: 0xffd34e, transparent: true, opacity: 0.98, blending: THREE.AdditiveBlending, depthWrite: false }),
+              new THREE.MeshBasicMaterial({ color: 0xfff4bd, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false })
+            ];
+            const flames = [];
+            // Broad turbulent base plus narrow tongues and a bright yellow-white hot core.
+            const flameBase = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 10), flameMats[0]);
+            flameBase.position.set(0, 0.45, 0.18);
+            flameBase.scale.set(2.0, 1.0, 0.36);
+            fireGroup.add(flameBase);
+            flames.push(flameBase);
+            for (let f = 0; f < 6; f++) {
+              const flame = new THREE.Mesh(
+                new THREE.ConeGeometry(0.48 + (f % 3) * 0.13, 2.2 + (f % 3) * 0.72, 9),
+                flameMats[f % 3]
+              );
+              flame.position.set((f - 2.5) * 0.55, 1.0 + (f % 2) * 0.22, 0.12 + (f % 3) * 0.12);
+              flame.rotation.z = (f - 2.5) * 0.16;
+              fireGroup.add(flame);
+              flames.push(flame);
+            }
+            const hotCore = new THREE.Mesh(new THREE.SphereGeometry(0.72, 12, 10), flameMats[3]);
+            hotCore.position.set(0, 0.8, 0.48);
+            hotCore.scale.set(1.05, 0.82, 0.3);
+            fireGroup.add(hotCore);
+            flames.push(hotCore);
+            const fireGlow = new THREE.PointLight(0xff5a16, 3.1, 27, 2);
+            fireGlow.position.set(0, 1.1, 1.4);
+            fireGroup.add(fireGlow);
+            const smokePuffs = [];
+            const smokePalette = [0x202832, 0x303943, 0x46515d, 0x68727c];
+            // Tall, layered smoke column: its top rises far above the roofline so
+            // the player can spot the incident from across the city.
+            for (let q = 0; q < 16; q++) {
+              const radius = 1.8 + (q % 4) * 0.52;
+              const smokeMat = new THREE.MeshLambertMaterial({
+                color: smokePalette[q % smokePalette.length],
+                transparent: true, opacity: 0.76 - (q / 16) * 0.22,
+                depthWrite: false
+              });
+              const puff = new THREE.Mesh(new THREE.SphereGeometry(radius, 12, 10), smokeMat);
+              const baseY = 3.0 + q * 3.25;
+              puff.position.set((Math.random() - 0.5) * (1.5 + q * 0.18), baseY, (Math.random() - 0.5) * 1.3);
+              puff.scale.set(1.0 + q * 0.035, 0.95 + q * 0.018, 0.88 + q * 0.025);
+              fireGroup.add(puff);
+              smokePuffs.push({ mesh: puff, baseY, phase: q * 0.73, seedX: puff.position.x, seedZ: puff.position.z });
+            }
+            // Add a second lick of flame on the adjacent facade so the incident
+            // remains visible from different helicopter approach angles.
+            const sideFlame = new THREE.Mesh(
+              new THREE.ConeGeometry(0.95, 3.7, 9),
+              new THREE.MeshBasicMaterial({ color: 0xff6a00, transparent: true, opacity: 0.96, blending: THREE.AdditiveBlending, depthWrite: false })
+            );
+            sideFlame.position.set(bw * 0.48, 0.9, -0.25);
+            sideFlame.rotation.z = -0.18;
+            fireGroup.add(sideFlame);
+            flames.push(sideFlame);
+
+            // A bright vertical ember/smoke beacon above the roof makes distant fires easy to locate.
+            const beacon = new THREE.Mesh(
+              new THREE.CylinderGeometry(0.22, 1.05, 7.5, 9, 1, true),
+              new THREE.MeshBasicMaterial({ color: 0xff8a24, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false })
+            );
+            beacon.position.set(0, bh - fireY + 2.8, 0);
+            fireGroup.add(beacon);
+
+            levelGroup.add(fireGroup);
+            const objective = !!isFireMissionTarget;
+            const fireRecord = {
+              group: fireGroup, flames, fireGlow, smokePuffs, phase: idx * 1.37,
+              objective, extinguished: false, dousing: 0,
+              position: new THREE.Vector3(fireGroup.position.x, fireGroup.position.y + 1.2, fireGroup.position.z)
+            };
+            if (objective) {
+              // Pulsing locator beacon makes the three required fire sites easy to spot.
+              const locator = new THREE.Mesh(
+                new THREE.TorusGeometry(3.0, 0.18, 8, 28),
+                new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.9 })
+              );
+              locator.position.set(0, -1.6, 0.35);
+              fireGroup.add(locator);
+              fireRecord.locator = locator;
+            }
+            buildingFires.push(fireRecord);
+          }
+
+          const hvac = new THREE.Mesh(new THREE.BoxGeometry(bw * 0.34, 2.2, bd * 0.34), acMat);
+          hvac.position.set(blk.x - bw * 0.2, bh + 1.1, blk.z - bd * 0.2);
+          levelGroup.add(hvac);
+
+          registerBuildingCollider(blk.x, blk.z, bw, bd, bh, 0.3);
+          rooftopCandidates.push({ x: blk.x + bw * 0.15, y: bh, z: blk.z + bd * 0.15, height: bh });
+        });
+
+        // Painted Roadside Storefronts
+        const storefrontMats = [0, 1, 2, 3, 4, 5].map(s => {
+          const stTex = createStorefrontTexture(s, cfg.isNight);
+          return new THREE.MeshStandardMaterial({ map: stTex, roughness: 0.75 });
+        });
+
+        for (let s = 0; s < 22; s++) {
+          const bx = blockCenters[s % blockCenters.length];
+          const bz = blockCenters[(s * 3 + 1) % blockCenters.length];
+          if (Math.hypot(bx - padX, bz - padZ) < 25) continue;
+          if (selectedBlocks.some(b => b.x === bx && b.z === bz)) continue;
+
+          const sw = 16;
+          const sd = 14;
+          const sh = 7.5 + (s % 3) * 2.2;
+          const sMat = storefrontMats[s % storefrontMats.length];
+          const shop = new THREE.Mesh(
+            new THREE.BoxGeometry(sw, sh, sd),
+            [sMat, sMat, roofMat, roofMat, sMat, sMat]
+          );
+          shop.position.set(bx, sh / 2, bz);
+          shop.castShadow = true;
+          shop.receiveShadow = true;
+          levelGroup.add(shop);
+
+          registerBuildingCollider(bx, bz, sw, sd, sh, 0.2);
+          rooftopCandidates.push({ x: bx, y: sh, z: bz, height: sh });
+        }
+
+        // Stranded Rooftop Survivors
+        rooftopCandidates.sort((a, b) => b.height - a.height);
+        const citizenCount = Math.min(cfg.citizens, rooftopCandidates.length);
+        const survivorShirtMat = new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x059669, emissiveIntensity: 0.4 });
+        const survivorSkinMat = new THREE.MeshStandardMaterial({ color: 0xfdba74 });
+
+        for (let i = 0; i < citizenCount; i++) {
+          const spot = rooftopCandidates[i];
+          const cGroup = new THREE.Group();
+          cGroup.position.set(spot.x, spot.y, spot.z);
+
+          const ring = new THREE.Mesh(
+            new THREE.RingGeometry(2.4, 3.3, 28),
+            new THREE.MeshBasicMaterial({ color: 0x10b981, side: THREE.DoubleSide })
+          );
+          ring.rotation.x = -Math.PI / 2;
+          ring.position.y = 0.08;
+          cGroup.add(ring);
+
+          const flare = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.32, 0.55, 42, 14, 1, true),
+            new THREE.MeshBasicMaterial({
+              color: 0x34d399,
+              transparent: true,
+              opacity: 0.28,
+              side: THREE.DoubleSide,
+              depthWrite: false
+            })
+          );
+          flare.position.y = 21;
+          cGroup.add(flare);
+
+          const beaconTop = new THREE.Mesh(
+            new THREE.SphereGeometry(0.85, 12, 12),
+            new THREE.MeshBasicMaterial({ color: 0x6ee7b7 })
+          );
+          beaconTop.position.y = 42.5;
+          cGroup.add(beaconTop);
+
+          const body = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.85, 0.34), survivorShirtMat);
+          body.position.y = 1.05;
+          const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 10), survivorSkinMat);
+          head.position.y = 1.72;
+
+          const leftArmPivot = new THREE.Group();
+          leftArmPivot.position.set(-0.36, 1.38, 0);
+          const leftArm = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.65, 0.15), survivorShirtMat);
+          leftArm.position.y = 0.28;
+          leftArmPivot.add(leftArm);
+
+          const rightArmPivot = new THREE.Group();
+          rightArmPivot.position.set(0.36, 1.38, 0);
+          const rightArm = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.65, 0.15), survivorShirtMat);
+          rightArm.position.y = 0.28;
+          rightArmPivot.add(rightArm);
+
+          cGroup.add(body, head, leftArmPivot, rightArmPivot);
+          levelGroup.add(cGroup);
+
+          citizens.push({
+            group: cGroup,
+            position: { x: spot.x, y: spot.y, z: spot.z },
+            rescueRing: ring,
+            leftArmPivot,
+            rightArmPivot,
+            rescued: false,
+            hoistProgress: 0
+          });
+        }
+
+        // Construction Tower Cranes
+        const craneMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.5, metalness: 0.4 });
+        for (let c = 0; c < cfg.craneCount; c++) {
+          const cx = avenueLines[(c * 2 + 1) % avenueLines.length];
+          const cz = avenueLines[(c * 3 + 2) % avenueLines.length];
+          if (Math.hypot(cx - padX, cz - padZ) < 25) continue;
+
+          const ch = 46 + (c % 3) * 14;
+          const mast = new THREE.Mesh(new THREE.BoxGeometry(1.4, ch, 1.4), craneMat);
+          mast.position.set(cx, ch / 2, cz);
+          levelGroup.add(mast);
+
+          const jibPivot = new THREE.Group();
+          jibPivot.position.set(cx, ch, cz);
+          const jib = new THREE.Mesh(new THREE.BoxGeometry(28, 1.1, 1.1), craneMat);
+          jib.position.x = 6;
+          jibPivot.add(jib);
+          levelGroup.add(jibPivot);
+
+          cranes.push({
+            x: cx,
+            z: cz,
+            height: ch,
+            jibPivot,
+            rotSpeed: (c % 2 === 0 ? 1 : -1) * (0.28 + c * 0.05)
+          });
+        }
+
+        // 4-Propeller Quadcopter Patrol Drones
+        for (let d = 0; d < cfg.droneCount; d++) {
+          const uav = createPatrolQuadcopter();
+          const centerX = ((d % 3) - 1) * 58;
+          const centerZ = (Math.floor(d / 3) - 1) * 58 - 10;
+          const alt = 30 + (d % 4) * 11;
+          uav.group.position.set(centerX, alt, centerZ);
+          levelGroup.add(uav.group);
+
+          drones.push({
+            group: uav.group,
+            rotors: uav.rotors,
+            strobes: uav.strobes,
+            centerX,
+            centerZ,
+            radius: 18 + (d % 3) * 7,
+            angle: d * 1.4,
+            speed: (d % 2 === 0 ? 1 : -1) * (0.65 + (d % 3) * 0.14),
+            strobePhase: d * 170
+          });
+        }
+
+        // No ambient building/industrial smoke: smoke is reserved for the three
+        // active, extinguishable fire objectives created above.
+
+        // Mid-Air Fuel Pickups
+        const fuelMat = new THREE.MeshStandardMaterial({
+          color: 0x0ea5e9,
+          emissive: 0x0284c7,
+          emissiveIntensity: 0.55,
+          roughness: 0.25
+        });
+        for (let f = 0; f < 4; f++) {
+          const fGroup = new THREE.Group();
+          const fx = -72 + f * 48;
+          const fz = (f % 2 === 0 ? -36 : 36);
+          fGroup.position.set(fx, 28 + (f % 2) * 12, fz);
+
+          const drum = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 2.4, 14), fuelMat);
+          const halo = new THREE.Mesh(
+            new THREE.TorusGeometry(1.85, 0.1, 8, 22),
+            new THREE.MeshBasicMaterial({ color: 0x7dd3fc })
+          );
+          fGroup.add(drum, halo);
+          levelGroup.add(fGroup);
+
+          fuelPickups.push({ group: fGroup, collected: false });
+        }
+
+        // Deep 3D outer-city perspective beyond the unchanged flight boundary.
+        // Decorative ground, ring roads and low/high-rise blocks make the world feel much larger.
+        const farCity = new THREE.Group();
+        const farGroundMat = new THREE.MeshStandardMaterial({ color: 0x263342, roughness: 1 });
+        const farRoadMat = new THREE.MeshStandardMaterial({ color: 0x202a36, roughness: 0.96 });
+        const farConcreteMat = new THREE.MeshStandardMaterial({ color: 0x687582, roughness: 0.92 });
+        const farPalette = [0x536273, 0x64748b, 0x475569, 0x596779, 0x3f5265];
+        const farBase = new THREE.Mesh(new THREE.CircleGeometry(345, 96), farGroundMat);
+        farBase.rotation.x = -Math.PI / 2; farBase.position.y = -0.18; farCity.add(farBase);
+        for (const radius of [174, 218, 266, 315]) {
+          const road = new THREE.Mesh(new THREE.RingGeometry(radius - 3.2, radius + 3.2, 128), farRoadMat);
+          road.rotation.x = -Math.PI / 2; road.position.y = 0.025; farCity.add(road);
+          const curb = new THREE.Mesh(new THREE.RingGeometry(radius - 3.55, radius - 3.2, 128), farConcreteMat);
+          curb.rotation.x = -Math.PI / 2; curb.position.y = 0.04; farCity.add(curb);
+        }
+        for (let a = 0; a < 32; a++) {
+          const ang = a / 32 * Math.PI * 2, r = 244;
+          const avenue = new THREE.Mesh(new THREE.BoxGeometry(7, 0.07, 180), farRoadMat);
+          avenue.position.set(Math.cos(ang) * r, 0.03, Math.sin(ang) * r); avenue.rotation.y = -ang; farCity.add(avenue);
+          for (let side = -1; side <= 1; side += 2) {
+            const bx = Math.cos(ang) * (r + side * 15) + Math.cos(ang + Math.PI / 2) * (side * 13);
+            const bz = Math.sin(ang) * (r + side * 15) + Math.sin(ang + Math.PI / 2) * (side * 13);
+            const w = 8 + ((a * 7 + side * 3) % 8), d = 9 + ((a * 5 + side * 2) % 10);
+            const h = 10 + ((a * 13 + side * 11 + 60) % 34);
+            const building = new THREE.Mesh(new THREE.BoxGeometry(w, h, d),
+              new THREE.MeshStandardMaterial({ color: farPalette[(a + side + 5) % farPalette.length], roughness: 0.82, metalness: 0.12 }));
+            building.position.set(bx, h / 2, bz); farCity.add(building);
+            const roof = new THREE.Mesh(new THREE.BoxGeometry(w * 1.04, 0.45, d * 1.04), farConcreteMat);
+            roof.position.set(bx, h + 0.2, bz); farCity.add(roof);
+            const glass = new THREE.Mesh(new THREE.BoxGeometry(w * 0.72, h * 0.78, 0.08),
+              new THREE.MeshBasicMaterial({ color: cfg.isNight ? 0xf3cf86 : 0x8bb9cf, transparent: true, opacity: 0.48 }));
+            glass.position.set(bx, h * 0.53, bz + d / 2 + 0.045); farCity.add(glass);
+          }
+        }
+        levelGroup.add(farCity);
+
+        // Non-visitable Deep Forced-Perspective Horizon Skyline Panorama
+        const horizonTex = createHorizonSkylineTexture(cfg.isNight);
+        const horizonCyl = new THREE.Mesh(
+          new THREE.CylinderGeometry(360, 360, 150, 72, 1, true),
+          new THREE.MeshBasicMaterial({
+            map: horizonTex,
+            transparent: true,
+            side: THREE.BackSide,
+            depthWrite: false,
+            fog: true
+          })
+        );
+        horizonCyl.position.y = 66;
+        levelGroup.add(horizonCyl);
+
+        const flightPerimeterRing = new THREE.Mesh(
+          new THREE.RingGeometry(147.2, 148.2, 72),
+          new THREE.MeshBasicMaterial({
+            color: cfg.isNight ? 0x38bdf8 : 0xf59e0b,
+            transparent: true,
+            opacity: 0.25,
+            side: THREE.DoubleSide
+          })
+        );
+        flightPerimeterRing.rotation.x = -Math.PI / 2;
+        flightPerimeterRing.position.y = 0.25;
+        levelGroup.add(flightPerimeterRing);
+
+        // Walking 3D Street Pedestrians
+        const pedShirtColors = [0xf97316, 0x38bdf8, 0xfacc15, 0xa855f7, 0xec4899, 0x22c55e, 0xf8fafc, 0xef4444];
+        const pedPantsMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 });
+        const pedSkinMat = new THREE.MeshStandardMaterial({ color: 0xfdba74, roughness: 0.65 });
+
+        for (let p = 0; p < 36; p++) {
+          const walkAlongX = p % 2 === 0;
+          const roadLine = avenueLines[p % avenueLines.length];
+          const sidewalkShift = (p % 4 < 2 ? 1 : -1) * 2.6;
+          const startPos = -115 + Math.random() * 230;
+
+          const px = walkAlongX ? startPos : roadLine + sidewalkShift;
+          const pz = walkAlongX ? roadLine + sidewalkShift : startPos;
+
+          const pedGroup = new THREE.Group();
+          pedGroup.position.set(px, 0, pz);
+
+          const shirtMat = new THREE.MeshStandardMaterial({
+            color: pedShirtColors[p % pedShirtColors.length],
+            roughness: 0.55
+          });
+
+          const torso = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.62, 0.24), shirtMat);
+          torso.position.y = 0.96;
+          pedGroup.add(torso);
+
+          const head = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 10), pedSkinMat);
+          head.position.y = 1.44;
+          pedGroup.add(head);
+
+          const leftLeg = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.62, 0.14), pedPantsMat);
+          leftLeg.position.set(-0.11, 0.34, 0);
+          const rightLeg = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.62, 0.14), pedPantsMat);
+          rightLeg.position.set(0.11, 0.34, 0);
+
+          const leftArm = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.52, 0.11), shirtMat);
+          leftArm.position.set(-0.28, 0.96, 0);
+          const rightArm = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.52, 0.11), shirtMat);
+          rightArm.position.set(0.28, 0.96, 0);
+
+          pedGroup.add(leftLeg, rightLeg, leftArm, rightArm);
+          levelGroup.add(pedGroup);
+
+          const dir = Math.random() > 0.5 ? 1 : -1;
+          pedGroup.rotation.y = walkAlongX ? (dir > 0 ? Math.PI / 2 : -Math.PI / 2) : (dir > 0 ? 0 : Math.PI);
+
+          streetPedestrians.push({
+            group: pedGroup,
+            leftLeg,
+            rightLeg,
+            leftArm,
+            rightArm,
+            walkAlongX,
+            dir,
+            speed: 2.2 + Math.random() * 1.6,
+            stridePhase: Math.random() * Math.PI * 2
+          });
+        }
+
+        // Textured Crowd Cutout Sprites
+        const crowdMats = [0, 1, 2, 3].map(v => createTexturedCrowdMaterial(v));
+        for (let c = 0; c < 32; c++) {
+          const alongX = c % 2 === 1;
+          const roadLine = avenueLines[c % avenueLines.length];
+          const sidewalkShift = (c % 4 < 2 ? 1 : -1) * 3.1;
+          const spanPos = -110 + ((c * 31) % 220);
+
+          const sprite = new THREE.Sprite(crowdMats[c % crowdMats.length]);
+          sprite.scale.set(2.4, 2.4, 1);
+          sprite.position.set(
+            alongX ? spanPos : roadLine + sidewalkShift,
+            1.15,
+            alongX ? roadLine + sidewalkShift : spanPos
+          );
+          levelGroup.add(sprite);
+        }
+
+        if (heli) {
+          heli.root.visible = true;
+          heli.hoistGroup.visible = false;
+        }
+      }
+
+      // Fallback logical citizens & helipad if WebGL is unavailable
+      if (!baseHelipad) {
+        baseHelipad = { x: 0, z: 54, padLights: [], padBeaconBeam: null, padRing: null };
+      }
+      if (citizens.length === 0) {
+        for (let i = 0; i < cfg.citizens; i++) {
+          citizens.push({
+            group: null,
+            position: { x: -45 + i * 32, y: 24 + i * 4, z: -24 - i * 18 },
+            rescueRing: null,
+            leftArmPivot: null,
+            rightArmPivot: null,
+            rescued: false,
+            hoistProgress: 0
+          });
+        }
+      }
+
+      state.pos.x = 0;
+      state.pos.y = 34;
+      state.pos.z = 78;
+      state.vel.x = 0;
+      state.vel.y = 0;
+      state.vel.z = 0;
+      state.yaw = Math.PI;
+      state.pitchAngle = 0;
+      state.rollAngle = 0;
+      state.camYawOffset = 0;
+      state.timeLeft = activeMissionMode === 'fires' ? 210 : cfg.timeLimit;
+      fireMissionActive = activeMissionMode === 'fires';
+      waterSprayActive = false;
+      waterTarget = null;
+      state.firesExtinguished = 0;
+      state.totalFires = fireMissionActive ? 3 : 0;
+      state.fireOnlyMission = activeMissionMode === 'fires';
+      state.rescueObjectiveRequired = activeMissionMode !== 'fires';
+      if (fireMissionActive && scene) {
+        waterStream = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.12, 0.42, 1, 9, 1, true),
+          new THREE.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, depthWrite: false })
+        );
+        waterStream.visible = false;
+        scene.add(waterStream);
+        waterDroplets = [];
+      } else {
+        if (waterStream && waterStream.parent) waterStream.parent.remove(waterStream);
+        waterStream = null;
+        waterDroplets = [];
+      }
+      document.getElementById('fire-control').classList.toggle('hidden', !fireMissionActive);
+      document.getElementById('fire-objective-pill').classList.toggle('hidden', !fireMissionActive);
+      document.getElementById('survivor-tracker-pill').classList.toggle('hidden', fireMissionActive);
+      state.hull = 100;
+      state.buildingHits = 0;
+      state.fuel = 100;
+      state.rescuedCount = 0;
+      state.onboardCount = 0;
+      state.totalCitizens = citizens.length;
+      state.maxCapacity = MAX_CABIN_CAPACITY;
+      state.combo = 1;
+      state.comboTimer = 0;
+      state.damageCooldown = 0;
+      state.buildingHitCooldown = 0;
+      state.cameraShake = 0;
+      state.explosionTimer = 0;
+
+      updateHUD();
+    }
+
+    // =========================================================================
+    // 8. TACTICAL RADAR MINI-MAP & HUD UPDATER
+    // =========================================================================
+    const radarCanvas = document.getElementById('radar-canvas');
+    const radarCtx = radarCanvas ? radarCanvas.getContext('2d') : null;
+
+    function drawRadar() {
+      if (!radarCtx || !radarCanvas) return;
+      const w = radarCanvas.width;
+      const h = radarCanvas.height;
+      const cx = w / 2;
+      const cy = h / 2;
+      const maxR = cx - 3;
+      const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.008);
+
+      radarCtx.clearRect(0, 0, w, h);
+
+      radarCtx.fillStyle = 'rgba(2, 6, 23, 0.94)';
+      radarCtx.beginPath();
+      radarCtx.arc(cx, cy, maxR, 0, Math.PI * 2);
+      radarCtx.fill();
+
+      radarCtx.strokeStyle = 'rgba(56, 189, 248, 0.25)';
+      radarCtx.lineWidth = 1;
+      radarCtx.beginPath();
+      radarCtx.arc(cx, cy, maxR * 0.45, 0, Math.PI * 2);
+      radarCtx.arc(cx, cy, maxR * 0.82, 0, Math.PI * 2);
+      radarCtx.moveTo(cx, cy - maxR);
+      radarCtx.lineTo(cx, cy + maxR);
+      radarCtx.moveTo(cx - maxR, cy);
+      radarCtx.lineTo(cx + maxR, cy);
+      radarCtx.stroke();
+
+      const sweepAngle = (performance.now() * 0.0022) % (Math.PI * 2);
+      radarCtx.strokeStyle = 'rgba(52, 211, 153, 0.42)';
+      radarCtx.lineWidth = 1.5;
+      radarCtx.beginPath();
+      radarCtx.moveTo(cx, cy);
+      radarCtx.lineTo(cx + Math.cos(sweepAngle) * maxR, cy + Math.sin(sweepAngle) * maxR);
+      radarCtx.stroke();
+
+      const scale = 0.25;
+      const toRadar = (wx, wz) => {
+        const dx = wx - state.pos.x;
+        const dz = wz - state.pos.z;
+        const dist = Math.hypot(dx, dz);
+        const angleToTarget = Math.atan2(dx, dz) - state.yaw;
+        const r = Math.min(maxR - 5, dist * scale);
+        return {
+          px: cx - Math.sin(angleToTarget) * r,
+          py: cy - Math.cos(angleToTarget) * r,
+          dist,
+          clamped: dist * scale > maxR - 5
+        };
+      };
+
+      radarCtx.fillStyle = 'rgba(148, 163, 184, 0.28)';
+      for (const b of buildingColliders) {
+        if (Math.hypot(b.x - state.pos.x, b.z - state.pos.z) > 135) continue;
+        const { px, py } = toRadar(b.x, b.z);
+        radarCtx.fillRect(px - 1.5, py - 1.5, 3, 3);
+      }
+
+      for (const f of fuelPickups) {
+        if (f.collected) continue;
+        const { px, py } = toRadar(f.group.position.x, f.group.position.z);
+        radarCtx.fillStyle = '#38bdf8';
+        radarCtx.beginPath();
+        radarCtx.arc(px, py, 2.5, 0, Math.PI * 2);
+        radarCtx.fill();
+      }
+
+      if (baseHelipad) {
+        const { px, py, dist } = toRadar(baseHelipad.x, baseHelipad.z);
+        if (state.onboardCount > 0) {
+          radarCtx.strokeStyle = `rgba(251, 191, 36, ${0.55 + pulse * 0.45})`;
+          radarCtx.lineWidth = 2;
+          radarCtx.beginPath();
+          radarCtx.arc(px, py, 5.5 + pulse * 3, 0, Math.PI * 2);
+          radarCtx.stroke();
+        }
+        radarCtx.fillStyle = '#f59e0b';
+        radarCtx.fillRect(px - 4, py - 4, 8, 8);
+
+        if (state.onboardCount >= state.maxCapacity) {
+          const dx = baseHelipad.x - state.pos.x;
+          const dz = baseHelipad.z - state.pos.z;
+          const relAngle = Math.atan2(dx, dz) - state.yaw;
+          const deg = Math.round((relAngle * 180) / Math.PI);
+          const dirLabel = Math.abs(deg) < 22 ? 'AHEAD' : (deg > 0 ? `LEFT ${Math.abs(deg)}°` : `RIGHT ${Math.abs(deg)}°`);
+          const trackerText = document.getElementById('survivor-tracker-text');
+          if (trackerText) {
+            trackerText.textContent = `CABIN FULL (3/3) → H-PAD: ${Math.round(dist)}m · ${dirLabel}`;
+          }
+        }
+      }
+
+      for (const d of drones) {
+        const { px, py } = toRadar(d.group.position.x, d.group.position.z);
+        radarCtx.fillStyle = '#ef4444';
+        radarCtx.beginPath();
+        radarCtx.arc(px, py, 2.8, 0, Math.PI * 2);
+        radarCtx.fill();
+      }
+
+      let nearestCitizen = null;
+      let nearestDist = Infinity;
+
+      for (const c of citizens) {
+        if (c.rescued) continue;
+        const { px, py, dist, clamped } = toRadar(c.position.x, c.position.z);
+        if (dist < nearestDist) {
+          nearestDist = dist;
+          nearestCitizen = c;
+        }
+
+        radarCtx.strokeStyle = `rgba(52, 211, 153, ${0.45 + pulse * 0.45})`;
+        radarCtx.lineWidth = 1.6;
+        radarCtx.beginPath();
+        radarCtx.arc(px, py, 4.5 + pulse * 2.5, 0, Math.PI * 2);
+        radarCtx.stroke();
+
+        radarCtx.fillStyle = clamped ? '#6ee7b7' : '#10b981';
+        radarCtx.beginPath();
+        radarCtx.arc(px, py, 3.8, 0, Math.PI * 2);
+        radarCtx.fill();
+      }
+
+      const trackerText = document.getElementById('survivor-tracker-text');
+      if (trackerText && state.onboardCount < state.maxCapacity) {
+        if (nearestCitizen) {
+          const dx = nearestCitizen.position.x - state.pos.x;
+          const dz = nearestCitizen.position.z - state.pos.z;
+          const relAngle = Math.atan2(dx, dz) - state.yaw;
+          const deg = Math.round((relAngle * 180) / Math.PI);
+          const dirLabel = Math.abs(deg) < 22 ? 'AHEAD' : (deg > 0 ? `LEFT ${Math.abs(deg)}°` : `RIGHT ${Math.abs(deg)}°`);
+          trackerText.textContent = `Nearest Survivor: ${Math.round(nearestDist)}m · ${dirLabel} · Alt ${Math.round(nearestCitizen.position.y)}m`;
+        } else if (state.onboardCount > 0 && baseHelipad) {
+          const hDist = Math.hypot(baseHelipad.x - state.pos.x, baseHelipad.z - state.pos.z);
+          trackerText.textContent = `Drop Off ${state.onboardCount} Onboard at H-Pad (${Math.round(hDist)}m)`;
+        } else {
+          trackerText.textContent = `All ${state.totalCitizens} Survivors Banked!`;
+        }
+      }
+
+      radarCtx.fillStyle = '#f97316';
+      radarCtx.beginPath();
+      radarCtx.moveTo(cx, cy - 5);
+      radarCtx.lineTo(cx - 4, cy + 4);
+      radarCtx.lineTo(cx + 4, cy + 4);
+      radarCtx.closePath();
+      radarCtx.fill();
+    }
+
+    function formatTime(sec) {
+      const s = Math.max(0, Math.ceil(sec));
+      const mins = Math.floor(s / 60);
+      const rem = s % 60;
+      return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+    }
+
+    function updateHUD() {
+      try {
+        const cfg = SECTORS[state.sectorIndex] || SECTORS[0];
+        document.getElementById('hud-sector-badge').textContent = `Sector ${String(cfg.id).padStart(2, '0')} / 15`;
+        document.getElementById('hud-sector-name').textContent = cfg.name;
+        document.getElementById('hud-rescued').textContent = `${state.rescuedCount} / ${state.totalCitizens}`;
+        if (fireMissionActive) {
+          const fireCount = document.getElementById('hud-fires');
+          if (fireCount) fireCount.textContent = `${state.firesExtinguished} / ${state.totalFires} EXTINGUISHED`;
+        }
+        document.getElementById('hud-onboard').textContent = `${state.onboardCount} / ${state.maxCapacity}`;
+        document.getElementById('hud-timer').textContent = formatTime(state.timeLeft);
+        document.getElementById('hud-score').textContent = state.score.toLocaleString();
+
+        const comboEl = document.getElementById('hud-combo');
+        if (state.combo > 1) {
+          comboEl.textContent = `x${state.combo}`;
+          comboEl.classList.remove('hidden');
+        } else {
+          comboEl.classList.add('hidden');
+        }
+
+        const hullPct = Math.max(0, Math.round(state.hull));
+        const fuelPct = Math.max(0, Math.round(state.fuel));
+        document.getElementById('hud-hull-text').textContent = `${hullPct}%`;
+        document.getElementById('hud-hull-bar').style.width = `${hullPct}%`;
+        document.getElementById('hud-fuel-text').textContent = `${fuelPct}%`;
+        document.getElementById('hud-fuel-bar').style.width = `${fuelPct}%`;
+
+        const strikesEl = document.getElementById('hud-strikes-text');
+        if (strikesEl) {
+          strikesEl.textContent = `${Math.max(0, state.maxBuildingHits - state.buildingHits)} HITS LEFT`;
+          strikesEl.className = state.buildingHits >= 2
+            ? 'text-red-400 font-black'
+            : state.buildingHits === 1
+              ? 'text-amber-300 font-bold'
+              : 'text-emerald-400 font-bold';
+        }
+        const pipsWrap = document.getElementById('hud-strike-pips');
+        if (pipsWrap) {
+          const remaining = Math.max(0, state.maxBuildingHits - state.buildingHits);
+          Array.from(pipsWrap.children).forEach((pip, i) => {
+            if (i < remaining) {
+              pip.className = remaining === 1
+                ? 'h-2.5 flex-1 rounded-md bg-red-500 shadow-[0_0_10px_rgba(239,68,68,0.7)] animate-pulse'
+                : remaining === 2
+                  ? 'h-2.5 flex-1 rounded-md bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.6)] transition-all duration-200'
+                  : 'h-2.5 flex-1 rounded-md bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.55)] transition-all duration-200';
+            } else {
+              pip.className = 'h-2.5 flex-1 rounded-md bg-slate-700/80 opacity-45 transition-all duration-200';
+            }
+          });
+        }
+
+        drawRadar();
+      } catch (err) {}
+    }
+
+    // =========================================================================
+    // 9. PHYSICS, UNIFIED COLLISIONS, 3-STRIKE EXPLOSION & HELIPAD DROP-OFF
+    // =========================================================================
+    const rescueBanner = document.getElementById('rescue-banner');
+    const rescueBannerText = document.getElementById('rescue-banner-text');
+    const hoistProgressWrap = document.getElementById('hoist-progress-wrap');
+    const hoistProgressBar = document.getElementById('hoist-progress-bar');
+
+    function spawnImpactSparks(origin) {
+      if (!levelGroup || !window.THREE) return;
+      const sparkMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
+      const particles = [];
+      for (let i = 0; i < 18; i++) {
+        const spark = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.2, 0.2), sparkMat);
+        spark.position.set(origin.x, origin.y, origin.z);
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 6 + Math.random() * 14;
+        const vy = 4 + Math.random() * 10;
+        levelGroup.add(spark);
+        particles.push({
+          mesh: spark,
+          vel: { x: Math.cos(angle) * speed, y: vy, z: Math.sin(angle) * speed }
+        });
+      }
+      activeEffects.push({
+        type: 'sparks',
+        age: 0,
+        maxAge: 0.55,
+        particles
+      });
+    }
+
+    function triggerHelicopterExplosion(origin) {
+      state.status = 'exploding'; gameState.running = false;
+      state.explosionTimer = 2.9; state.cameraShake = 2.1;
+      if (heli) { heli.root.visible = false; heli.hoistGroup.visible = false; }
+      audio.setActive(false); audio.playExplosion();
+      rescueBannerText.textContent = '💥 HULL DESTROYED — 3 BUILDING IMPACTS!';
+      rescueBanner.classList.remove('opacity-0', '-translate-y-2');
+      hoistProgressWrap.classList.add('hidden');
+      if (!levelGroup || !window.THREE) return;
+
+      const center = new THREE.Vector3(origin.x, origin.y, origin.z);
+      const glow = (color, opacity) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false });
+      const flash = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 18), glow(0xfff4cf, 0.98));
+      const fireball = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 20), glow(0xff5a0a, 0.9));
+      const innerFire = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 18), glow(0xffc247, 0.95));
+      [flash, fireball, innerFire].forEach(m => { m.position.copy(center); levelGroup.add(m); });
+      const shockwaves = [];
+      for (let k = 0; k < 3; k++) {
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(1, 0.12 + k * 0.035, 8, 64), glow([0xfff0b3, 0xff8a24, 0xff3b16][k], 0.9 - k * 0.18));
+        ring.position.copy(center); ring.rotation.set(Math.PI / 2 + (k - 1) * 0.28, k * 0.7, 0);
+        levelGroup.add(ring); shockwaves.push(ring);
+      }
+      const light = new THREE.PointLight(0xff6a1a, 18, 95, 2);
+      light.position.copy(center); levelGroup.add(light);
+      const particles = [], debrisColors = [0xdc2626, 0x1e293b, 0xf97316, 0xf8fafc, 0x64748b, 0xffc247];
+      // Large tumbling airframe fragments.
+      for (let i = 0; i < 34; i++) {
+        const size = 0.22 + Math.random() * 0.65;
+        const geo = i < 8 ? new THREE.CylinderGeometry(size * 0.45, size * 0.55, size * 2.4, 8) : new THREE.BoxGeometry(size * 1.4, size * 0.55, size);
+        const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: debrisColors[i % debrisColors.length], emissive: 0x6b2108, emissiveIntensity: 1.2, metalness: 0.62, roughness: 0.38 }));
+        mesh.position.copy(center); mesh.rotation.set(Math.random() * 6, Math.random() * 6, Math.random() * 6); levelGroup.add(mesh);
+        const theta = Math.random() * Math.PI * 2, phi = Math.acos(2 * Math.random() - 1), speed = 13 + Math.random() * 28;
+        particles.push({ mesh, kind: 'debris', vel: new THREE.Vector3(Math.sin(phi) * Math.cos(theta) * speed, Math.abs(Math.cos(phi)) * speed + 8, Math.sin(phi) * Math.sin(theta) * speed), spin: new THREE.Vector3((Math.random() - .5) * 18, (Math.random() - .5) * 18, (Math.random() - .5) * 18) });
+      }
+      // Hot sparks and glowing embers.
+      for (let i = 0; i < 78; i++) {
+        const mesh = new THREE.Mesh(new THREE.SphereGeometry(0.08 + Math.random() * 0.12, 6, 5), glow(i % 4 === 0 ? 0xfff4c2 : 0xff7a18, 1));
+        mesh.position.copy(center); levelGroup.add(mesh);
+        const theta = Math.random() * Math.PI * 2, elev = Math.random() * 1.25 + 0.2, speed = 10 + Math.random() * 38;
+        particles.push({ mesh, kind: 'ember', vel: new THREE.Vector3(Math.cos(theta) * Math.cos(elev) * speed, Math.sin(elev) * speed, Math.sin(theta) * Math.cos(elev) * speed), spin: new THREE.Vector3() });
+      }
+      // Expanding dark smoke column with orange-lit undersides.
+      for (let i = 0; i < 22; i++) {
+        const mesh = new THREE.Mesh(new THREE.SphereGeometry(1.1 + Math.random() * 1.4, 10, 8), new THREE.MeshStandardMaterial({ color: i % 3 === 0 ? 0x4b5563 : 0x202936, transparent: true, opacity: 0.76, roughness: 1 }));
+        mesh.position.copy(center).add(new THREE.Vector3((Math.random() - .5) * 2, Math.random() * 2, (Math.random() - .5) * 2)); levelGroup.add(mesh);
+        particles.push({ mesh, kind: 'smoke', vel: new THREE.Vector3((Math.random() - .5) * 5, 3 + Math.random() * 7, (Math.random() - .5) * 5), spin: new THREE.Vector3(0, (Math.random() - .5) * 0.8, 0) });
+      }
+      activeEffects.push({ type: 'explosion', age: 0, maxAge: 2.9, center, flash, fireball, innerFire, shockwaves, light, particles });
+    }
+
+    function updateVisualEffects(dt) {
+      for (let i = activeEffects.length - 1; i >= 0; i--) {
+        const fx = activeEffects[i];
+        fx.age += dt;
+        const t = Math.min(1, fx.age / fx.maxAge);
+
+        if (fx.type === 'sparks') {
+          fx.particles.forEach(p => {
+            p.vel.y -= 28 * dt;
+            p.mesh.position.x += p.vel.x * dt;
+            p.mesh.position.y += p.vel.y * dt;
+            p.mesh.position.z += p.vel.z * dt;
+            p.mesh.scale.setScalar(Math.max(0.01, 1 - t));
+          });
+          if (fx.age >= fx.maxAge) {
+            fx.particles.forEach(p => levelGroup.remove(p.mesh));
+            activeEffects.splice(i, 1);
+          }
+        } else if (fx.type === 'explosion') {
+          const burst = Math.min(1, fx.age / 0.34);
+          fx.flash.scale.setScalar(0.8 + burst * 5.5);
+          fx.flash.material.opacity = Math.max(0, 0.98 - fx.age * 3.6);
+          fx.fireball.scale.set(1 + burst * 7.5, 1 + burst * 6.2, 1 + burst * 7.5);
+          fx.fireball.material.opacity = Math.max(0, 0.88 * (1 - t * 1.2));
+          fx.innerFire.scale.setScalar(0.8 + burst * 3.8);
+          fx.innerFire.material.opacity = Math.max(0, 0.95 - fx.age * 2.8);
+          fx.shockwaves.forEach((ring, idx) => {
+            const rt = Math.max(0, fx.age - idx * 0.12);
+            ring.scale.setScalar(0.5 + rt * (13 + idx * 3));
+            ring.material.opacity = Math.max(0, 0.92 - rt * 0.65);
+          });
+          fx.light.intensity = Math.max(0, 18 * (1 - fx.age / 0.75));
+          fx.particles.forEach(p => {
+            if (p.kind === 'debris') p.vel.y -= 19 * dt;
+            else if (p.kind === 'ember') { p.vel.y -= 8 * dt; p.mesh.scale.multiplyScalar(Math.max(0.94, 1 - dt * 0.9)); }
+            else { p.vel.multiplyScalar(Math.pow(0.72, dt)); p.vel.y += 2.2 * dt; p.mesh.scale.addScalar(dt * 1.7); p.mesh.material.opacity = Math.max(0, 0.76 * (1 - t)); }
+            p.mesh.position.addScaledVector(p.vel, dt);
+            p.mesh.rotation.x += p.spin.x * dt; p.mesh.rotation.y += p.spin.y * dt; p.mesh.rotation.z += p.spin.z * dt;
+            if (p.kind === 'ember') p.mesh.material.opacity = Math.max(0, 1 - t * 1.25);
+          });
+          if (fx.age >= fx.maxAge) {
+            levelGroup.remove(fx.flash, fx.fireball, fx.innerFire, fx.light);
+            fx.shockwaves.forEach(o => levelGroup.remove(o));
+            fx.particles.forEach(p => levelGroup.remove(p.mesh));
+            activeEffects.splice(i, 1);
+          }
+        }
+      }
+    }
+
+    function applyBuildingImpact() {
+      if (state.buildingHitCooldown > 0 || state.status !== 'playing') return;
+      state.buildingHits = Math.min(state.maxBuildingHits, state.buildingHits + 1);
+      state.buildingHitCooldown = 0.35;
+      state.cameraShake = 0.78;
+      state.combo = 1;
+
+      const remaining = state.maxBuildingHits - state.buildingHits;
+      state.hull = remaining <= 0 ? 0 : Math.ceil((remaining / state.maxBuildingHits) * 100);
+
+      spawnImpactSparks(state.pos);
+      updateHUD();
+
+      if (state.buildingHits >= state.maxBuildingHits) {
+        triggerHelicopterExplosion({ ...state.pos });
+        return;
+      }
+
+      audio.playImpactWarning();
+      rescueBannerText.textContent = `⚠ BUILDING STRIKE ${state.buildingHits}/3! (${remaining} ${remaining === 1 ? 'IMPACT' : 'IMPACTS'} LEFT)`;
+      rescueBanner.classList.remove('opacity-0', '-translate-y-2');
+      hoistProgressWrap.classList.add('hidden');
+    }
+
+    function applyDamage(amount, reasonText) {
+      if (state.damageCooldown > 0 || state.status !== 'playing') return;
+      state.hull = Math.max(0, state.hull - amount);
+      state.damageCooldown = 0.9;
+      state.cameraShake = 0.45;
+      state.combo = 1;
+      audio.playImpactWarning();
+
+      rescueBannerText.textContent = `⚠ WARNING: ${reasonText}`;
+      rescueBanner.classList.remove('opacity-0', '-translate-y-2');
+      hoistProgressWrap.classList.add('hidden');
+
+      if (state.hull <= 0) {
+        triggerHelicopterExplosion({ ...state.pos });
+      }
+    }
+
+    function updateAmbientWorld(dt, now) {
+      // Drift clouds in different directions and wrap them around the city so
+      // the skyline never feels like a static backdrop.
+      for (const cloud of skyClouds) {
+        cloud.group.position.x += cloud.speed * dt;
+        cloud.group.position.z += cloud.drift * dt;
+        cloud.group.position.y += Math.sin(now * 0.00022 + cloud.phase) * dt * 0.42;
+        cloud.group.rotation.y += dt * 0.006;
+        if (cloud.group.position.x > 245) cloud.group.position.x = -245;
+        if (cloud.group.position.z > 235) cloud.group.position.z = -235;
+        if (cloud.group.position.z < -235) cloud.group.position.z = 235;
+      }
+
+      // Flames flicker independently and smoke rolls out of the burning windows.
+      for (const fire of buildingFires) {
+        if (fire.extinguished) continue;
+        const pulse = 0.82 + Math.sin(now * 0.012 + fire.phase) * 0.15 + Math.sin(now * 0.027 + fire.phase * 1.7) * 0.08;
+        fire.flames.forEach((flame, i) => {
+          flame.scale.y = pulse * (0.95 + Math.sin(now * 0.018 + i * 2.1 + fire.phase) * 0.34);
+          flame.rotation.z = Math.sin(now * 0.009 + i + fire.phase) * 0.18;
+          flame.material.opacity = 0.72 + Math.sin(now * 0.021 + i + fire.phase) * 0.2;
+        });
+        fire.fireGlow.intensity = 2.8 + pulse * 2.1;
+        if (fire.locator) {
+          fire.locator.rotation.z += dt * 0.8;
+          fire.locator.material.opacity = 0.55 + Math.sin(now * 0.006 + fire.phase) * 0.32;
+        }
+        fire.smokePuffs.forEach((puff, i) => {
+          const cycle = ((now * 0.00072 + puff.phase) % 8.5) / 8.5;
+          puff.mesh.position.y = puff.baseY + cycle * 10;
+          puff.mesh.position.x = puff.seedX + Math.sin(now * 0.00125 + i * 1.4 + fire.phase) * (0.9 + cycle * 4.2);
+          puff.mesh.position.z = puff.seedZ + Math.cos(now * 0.00105 + i * 1.1 + fire.phase) * (0.5 + cycle * 2.0);
+          const size = 0.88 + cycle * 1.35;
+          puff.mesh.scale.set(size * 1.25, size * 1.12, size);
+          puff.mesh.material.opacity = (0.72 - (i / fire.smokePuffs.length) * 0.24) * (1 - cycle * 0.28);
+        });
+      }
+    }
+
+    function updateSimulation(dt) {
+      updateVisualEffects(dt);
+      if (state.cameraShake > 0) {
+        state.cameraShake = Math.max(0, state.cameraShake - dt * 1.8);
+      }
+
+      if (state.status === 'exploding') {
+        state.explosionTimer -= dt;
+        updateCamera(dt);
+        if (state.explosionTimer <= 0) {
+          endMission(false, 'HULL DESTROYED — 3 Building Impacts');
+        }
+        return;
+      }
+
+      if (!gameState.running || state.status !== 'playing') return;
+
+      const cfg = SECTORS[state.sectorIndex] || SECTORS[0];
+
+      state.timeLeft -= dt;
+      state.fuel = Math.max(0, state.fuel - dt * 0.68);
+      if (state.damageCooldown > 0) state.damageCooldown -= dt;
+      if (state.buildingHitCooldown > 0) state.buildingHitCooldown -= dt;
+      if (state.comboTimer > 0) {
+        state.comboTimer -= dt;
+        if (state.comboTimer <= 0) state.combo = 1;
+      }
+
+      if (state.timeLeft <= 0) {
+        endMission(false, 'Mission Clock Expired Before All Citizens Were Evacuated.');
+        return;
+      }
+      if (state.fuel <= 0) {
+        endMission(false, 'Fuel Depleted! Collect Blue Fuel Cells Mid-Air to Extend Range.');
+        return;
+      }
+
+      // Flight Controls Input
+      let forwardInput = 0;
+      let bankInput = 0;
+      let yawInput = 0;
+      let climbInput = 0;
+
+      if (keys['KeyW'] || keys['ArrowUp']) forwardInput += 1;
+      if (keys['KeyS'] || keys['ArrowDown']) forwardInput -= 1;
+      if (keys['KeyA'] || keys['ArrowLeft']) bankInput += 1;
+      if (keys['KeyD'] || keys['ArrowRight']) bankInput -= 1;
+      if (keys['KeyZ']) yawInput += 1;
+      if (keys['KeyX']) yawInput -= 1;
+      if (keys['Space'] || keys['KeyE']) climbInput += 1;
+      if (keys['ShiftLeft'] || keys['ShiftRight'] || keys['KeyQ']) climbInput -= 1;
+
+      if (Math.abs(touchInput.y) > 0.08) forwardInput -= touchInput.y;
+      if (Math.abs(touchInput.x) > 0.08) bankInput -= touchInput.x;
+      if (touchInput.climb !== 0) climbInput += touchInput.climb;
+      if (Math.abs(touchInput.yaw) > 0.08) yawInput += touchInput.yaw;
+
+      // Roll-First Cyclic Banking & Pitch Attitude Physics
+      const maxRoll = 0.56;
+      const maxPitch = 0.36;
+      const targetRoll = -bankInput * maxRoll;
+      const targetPitch = forwardInput * maxPitch;
+
+      const bankRate = 5.4;
+      const pitchRate = 5.6;
+      state.rollAngle += (targetRoll - state.rollAngle) * Math.min(1, dt * bankRate);
+      state.pitchAngle += (targetPitch - state.pitchAngle) * Math.min(1, dt * pitchRate);
+
+      const coordinatedYawRate = -Math.sin(state.rollAngle) * 1.15 + yawInput * 1.65;
+      state.yaw += coordinatedYawRate * dt;
+
+      const forwardX = Math.sin(state.yaw);
+      const forwardZ = Math.cos(state.yaw);
+      const leftX = Math.cos(state.yaw);
+      const leftZ = -Math.sin(state.yaw);
+
+      const forwardTiltFactor = Math.sin(state.pitchAngle) / Math.sin(maxPitch);
+      const leftBankFactor = -Math.sin(state.rollAngle) / Math.sin(maxRoll);
+
+      const cyclicThrust = 46.0;
+      state.vel.x += (forwardX * forwardTiltFactor + leftX * leftBankFactor) * cyclicThrust * dt;
+      state.vel.z += (forwardZ * forwardTiltFactor + leftZ * leftBankFactor) * cyclicThrust * dt;
+      state.vel.y += climbInput * 32.0 * dt;
+
+      state.vel.x += Math.sin(performance.now() * 0.0012) * cfg.windStrength;
+
+      const drag = Math.pow(0.16, dt);
+      state.vel.x *= drag;
+      state.vel.z *= drag;
+      state.vel.y *= Math.pow(0.08, dt);
+
+      state.pos.x += state.vel.x * dt;
+      state.pos.y += state.vel.y * dt;
+      state.pos.z += state.vel.z * dt;
+
+      const bound = 148;
+      const hitPerimeterX = state.pos.x <= -bound || state.pos.x >= bound;
+      const hitPerimeterZ = state.pos.z <= -bound || state.pos.z >= bound;
+      state.pos.x = Math.max(-bound, Math.min(bound, state.pos.x));
+      state.pos.z = Math.max(-bound, Math.min(bound, state.pos.z));
+      state.pos.y = Math.max(3.0, Math.min(115, state.pos.y));
+
+      if ((hitPerimeterX || hitPerimeterZ) && state.damageCooldown <= 0 && state.buildingHitCooldown <= 0) {
+        rescueBannerText.textContent = '🧭 FLIGHT PERIMETER REACHED — RETURN TO CENTRAL CITY SECTOR';
+        rescueBanner.classList.remove('opacity-0', '-translate-y-2');
+        hoistProgressWrap.classList.add('hidden');
+      }
+
+      const throttle = Math.min(1.5, 0.8 + Math.abs(forwardInput) * 0.3 + Math.abs(bankInput) * 0.2 + Math.max(0, climbInput) * 0.35);
+
+      if (heli) {
+        heli.root.position.set(state.pos.x, state.pos.y, state.pos.z);
+        heli.root.rotation.order = 'YXZ';
+        heli.root.rotation.y = state.yaw;
+        heli.root.rotation.x = state.pitchAngle;
+        heli.root.rotation.z = state.rollAngle;
+        heli.mainRotor.rotation.y += dt * 26 * throttle;
+        heli.tailRotor.rotation.x += dt * 38 * throttle;
+        heli.tailBeacon.visible = Math.floor(performance.now() / 320) % 2 === 0;
+      }
+      audio.setActive(true, throttle);
+
+      // Unified 3D Building Collision Check (3.2m rotor-tip radius)
+      const HELI_RADIUS = 3.2;
+      for (const b of buildingColliders) {
+        const closestX = Math.max(b.minX, Math.min(state.pos.x, b.maxX));
+        const closestZ = Math.max(b.minZ, Math.min(state.pos.z, b.maxZ));
+        const dx = state.pos.x - closestX;
+        const dz = state.pos.z - closestZ;
+        const horizDist = Math.hypot(dx, dz);
+
+        if (horizDist < HELI_RADIUS && state.pos.y < b.height + 1.1) {
+          if (state.pos.y > b.height - 1.5) {
+            state.pos.y = b.height + 1.45;
+            state.vel.y = Math.max(5.5, Math.abs(state.vel.y) * 0.5);
+          } else {
+            if (horizDist > 0.001) {
+              const pushDist = (HELI_RADIUS - horizDist) + 0.65;
+              const nx = dx / horizDist;
+              const nz = dz / horizDist;
+              state.pos.x += nx * pushDist;
+              state.pos.z += nz * pushDist;
+              state.vel.x = nx * Math.max(7, Math.abs(state.vel.x) * 0.45);
+              state.vel.z = nz * Math.max(7, Math.abs(state.vel.z) * 0.45);
+            } else {
+              const overlapX = (b.width / 2 + HELI_RADIUS) - Math.abs(state.pos.x - b.x);
+              const overlapZ = (b.depth / 2 + HELI_RADIUS) - Math.abs(state.pos.z - b.z);
+              if (overlapX < overlapZ) {
+                const dirX = state.pos.x >= b.x ? 1 : -1;
+                state.pos.x = b.x + dirX * (b.width / 2 + HELI_RADIUS + 0.65);
+                state.vel.x = dirX * 7;
+              } else {
+                const dirZ = state.pos.z >= b.z ? 1 : -1;
+                state.pos.z = b.z + dirZ * (b.depth / 2 + HELI_RADIUS + 0.65);
+                state.vel.z = dirZ * 7;
+              }
+            }
+          }
+          applyBuildingImpact();
+          if (state.status !== 'playing') return;
+        }
+      }
+
+      // Tower Crane Hazards
+      for (const c of cranes) {
+        c.jibPivot.rotation.y += c.rotSpeed * dt;
+        const dist = Math.hypot(state.pos.x - c.x, state.pos.z - c.z);
+        if (dist < 16 && Math.abs(state.pos.y - c.height) < 8) {
+          applyDamage(16, 'CONSTRUCTION CRANE PROXIMITY!');
+        }
+      }
+
+      // 4-Propeller Quadcopter Patrol Drones
+      for (const d of drones) {
+        d.angle += d.speed * dt;
+        d.group.position.x = d.centerX + Math.cos(d.angle) * d.radius;
+        d.group.position.z = d.centerZ + Math.sin(d.angle) * d.radius;
+        d.group.rotation.order = 'YXZ';
+        d.group.rotation.y = -d.angle;
+        d.group.rotation.x = 0.14;
+        d.group.rotation.z = 0.18;
+
+        for (const r of d.rotors) {
+          r.pivot.rotation.y += dt * 42 * r.dir;
+        }
+        const blinkOn = Math.floor((performance.now() + d.strobePhase) / 220) % 2 === 0;
+        for (const s of d.strobes) {
+          s.visible = blinkOn;
+        }
+
+        const dDist = Math.hypot(
+          state.pos.x - d.group.position.x,
+          state.pos.y - d.group.position.y,
+          state.pos.z - d.group.position.z
+        );
+        if (dDist < 4.2) {
+          applyDamage(15, 'SECURITY DRONE COLLISION!');
+        }
+      }
+
+      // Smoke Plumes
+      for (const s of smokePlumes) {
+        s.puffs.forEach(p => {
+          p.position.y += dt * 7.5;
+          if (p.position.y > 62) p.position.y = 22;
+          p.scale.setScalar(0.85 + ((p.position.y - 22) / 40) * 0.75);
+        });
+        if (Math.hypot(state.pos.x - s.x, state.pos.z - s.z) < 6.5 && state.pos.y < 60) {
+          state.vel.y += 14 * dt;
+          applyDamage(8, 'INDUSTRIAL THERMAL SMOKE!');
+        }
+      }
+
+      // Fuel Pickups
+      for (const f of fuelPickups) {
+        if (f.collected) continue;
+        f.group.rotation.y += dt * 2.2;
+        const fDist = Math.hypot(
+          state.pos.x - f.group.position.x,
+          state.pos.y - f.group.position.y,
+          state.pos.z - f.group.position.z
+        );
+        if (fDist < 4.5) {
+          f.collected = true;
+          f.group.visible = false;
+          state.fuel = Math.min(100, state.fuel + 35);
+          state.score += 150;
+          audio.playFuelPickup();
+          rescueBannerText.textContent = '⛽ MID-AIR FUEL CELL COLLECTED (+35% FUEL)';
+          rescueBanner.classList.remove('opacity-0', '-translate-y-2');
+          hoistProgressWrap.classList.add('hidden');
+        }
+      }
+
+      // Walking Street Pedestrians
+      for (const ped of streetPedestrians) {
+        ped.stridePhase += dt * ped.speed * 3.2;
+        const swing = Math.sin(ped.stridePhase) * 0.55;
+        ped.leftLeg.rotation.x = swing;
+        ped.rightLeg.rotation.x = -swing;
+        ped.leftArm.rotation.x = -swing * 0.7;
+        ped.rightArm.rotation.x = swing * 0.7;
+
+        if (ped.walkAlongX) {
+          ped.group.position.x += ped.dir * ped.speed * dt;
+          if (ped.group.position.x > 122 || ped.group.position.x < -122) {
+            ped.dir *= -1;
+            ped.group.rotation.y = ped.dir > 0 ? Math.PI / 2 : -Math.PI / 2;
+          }
+        } else {
+          ped.group.position.z += ped.dir * ped.speed * dt;
+          if (ped.group.position.z > 122 || ped.group.position.z < -122) {
+            ped.dir *= -1;
+            ped.group.rotation.y = ped.dir > 0 ? 0 : Math.PI;
+          }
+        }
+      }
+
+      // Fire response: hold F or the WATER CANNON button while hovering above a target.
+      if (fireMissionActive && heli && heli.root) {
+        const nozzle = new THREE.Vector3(state.pos.x, state.pos.y + 0.5, state.pos.z);
+        let nearestFire = null;
+        let nearestDist = Infinity;
+        for (const fire of buildingFires) {
+          if (!fire.objective || fire.extinguished) continue;
+          const dx = state.pos.x - fire.position.x;
+          const dz = state.pos.z - fire.position.z;
+          const dist = Math.hypot(dx, dz);
+          if (dist < nearestDist) { nearestDist = dist; nearestFire = fire; }
+        }
+        const altitudeDelta = nearestFire ? state.pos.y - nearestFire.position.y : -Infinity;
+        const altitudeOK = nearestFire && altitudeDelta > 3.5 && altitudeDelta < 30;
+        const inRange = !!(nearestFire && nearestDist < 13 && altitudeOK);
+        const closeToTarget = !!(nearestFire && nearestDist < 30 && altitudeDelta > 1.5 && altitudeDelta < 36);
+        waterTarget = inRange ? nearestFire : null;
+
+        // The rooftop locator is also the cannon sight: red = not lined up,
+        // amber = close, green = the stream can reach the fire.
+        for (const fire of buildingFires) {
+          if (!fire.locator || fire.extinguished) continue;
+          const isNearest = fire === nearestFire;
+          const sightColor = isNearest && inRange ? 0x22e879
+            : isNearest && closeToTarget ? 0xffc247
+            : isNearest ? 0xff4b4b : 0x38bdf8;
+          fire.locator.material.color.setHex(sightColor);
+          fire.locator.material.opacity = isNearest
+            ? (inRange ? 1 : 0.72 + Math.sin(performance.now() * 0.012) * 0.18)
+            : 0.5;
+          const sightPulse = isNearest && inRange ? 1.22 + Math.sin(performance.now() * 0.012) * 0.09 : 1;
+          fire.locator.scale.setScalar(sightPulse);
+        }
+
+        const spraying = waterSprayActive && !!waterTarget;
+        if (waterStream) {
+          waterStream.visible = spraying;
+          if (spraying) {
+            const targetPos = waterTarget.position;
+            const start = nozzle;
+            const end = new THREE.Vector3(targetPos.x, targetPos.y, targetPos.z);
+            const delta = new THREE.Vector3().subVectors(end, start);
+            const length = delta.length();
+            waterStream.position.copy(start).add(end).multiplyScalar(0.5);
+            waterStream.scale.set(1, length, 1);
+            waterStream.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), delta.normalize());
+            waterStream.material.opacity = 0.58 + Math.sin(performance.now() * 0.035) * 0.16;
+            waterTarget.dousing += dt;
+            // A short, sustained accurate spray is needed to put each fire out.
+            if (waterTarget.dousing >= 2.8) {
+              waterTarget.extinguished = true;
+              waterTarget.group.visible = false;
+              waterTarget.fireGlow.intensity = 0;
+              state.firesExtinguished++;
+              state.score += 650;
+              audio.playRescueSuccess();
+              updateHUD();
+              rescueBannerText.textContent = `💦 FIRE EXTINGUISHED · +650 PTS · ${state.firesExtinguished}/${state.totalFires} BUILDINGS SAFE`;
+              rescueBanner.classList.remove('opacity-0', '-translate-y-2');
+              waterTarget = null;
+              if (state.firesExtinguished >= state.totalFires && (state.fireOnlyMission || state.rescuedCount >= state.totalCitizens)) {
+                const timeBonus = Math.round(state.timeLeft) * 15;
+                state.score += timeBonus;
+                endMission(true, state.fireOnlyMission
+                  ? `All ${state.totalFires} building fires extinguished! Time Bonus: +${timeBonus}`
+                  : `All survivors delivered and all ${state.totalFires} building fires extinguished! Time Bonus: +${timeBonus}`);
+                return;
+              }
+            }
+          }
+        }
+        const hint = document.getElementById('water-hint');
+        const progress = document.getElementById('water-progress');
+        const control = document.getElementById('btn-water');
+        if (hint) {
+          if (!nearestFire) hint.textContent = 'ALL FIRES OUT';
+          else if (inRange && spraying) hint.textContent = `AIM LOCKED · DOU﻿SING ${Math.min(100, Math.round(waterTarget.dousing / 2.8 * 100))}%`;
+          else if (inRange) hint.textContent = 'GREEN · AIM LOCKED — HOLD WATER';
+          else if (closeToTarget) hint.textContent = 'AMBER · ALMOST THERE — ADJUST POSITION';
+          else hint.textContent = 'RED · NOT ALIGNED — MOVE OVER THE FIRE';
+        }
+        if (progress) progress.style.width = `${waterTarget ? Math.min(100, waterTarget.dousing / 2.8 * 100) : 0}%`;
+        if (control) {
+          control.classList.toggle('ring-4', inRange);
+          control.classList.toggle('ring-emerald-300', inRange);
+          control.classList.toggle('ring-amber-300', closeToTarget && !inRange);
+          control.classList.toggle('ring-red-400', !!nearestFire && !closeToTarget);
+          control.style.filter = inRange ? 'brightness(1.18)' : closeToTarget ? 'saturate(1.15)' : 'none';
+        }
+      }
+
+      if (fireMissionActive && state.fireOnlyMission && state.firesExtinguished >= state.totalFires) {
+        const timeBonus = Math.round(state.timeLeft) * 15;
+        state.score += timeBonus;
+        endMission(true, `All ${state.totalFires} building fires extinguished! Time Bonus: +${timeBonus}`);
+        return;
+      }
+
+      // Helipad Drop-Off (Offloads onboard cabin survivors, awards bonus & banks rescues)
+      if (baseHelipad) {
+        const padBlink = Math.floor(performance.now() / 260) % 2 === 0;
+        baseHelipad.padLights.forEach((lamp, idx) => {
+          lamp.visible = (idx % 2 === 0) ? padBlink : !padBlink;
+        });
+        if (baseHelipad.padBeaconBeam) {
+          baseHelipad.padBeaconBeam.material.opacity = state.onboardCount > 0 ? 0.34 : 0.14;
+        }
+        if (baseHelipad.padRing) {
+          baseHelipad.padRing.scale.setScalar(state.onboardCount > 0 ? 1.0 + Math.sin(performance.now() * 0.008) * 0.06 : 1.0);
+        }
+
+        const distToPad = Math.hypot(state.pos.x - baseHelipad.x, state.pos.z - baseHelipad.z);
+        if (state.onboardCount > 0 && distToPad < 10.5 && state.pos.y < 16.0) {
+          const deliveredNow = state.onboardCount;
+          state.onboardCount = 0;
+          state.rescuedCount = Math.min(state.totalCitizens, state.rescuedCount + deliveredNow);
+          const pts = deliveredNow * 450 * state.combo;
+          state.score += pts;
+          state.combo = Math.min(5, state.combo + 1);
+          state.comboTimer = 24;
+          audio.playRescueSuccess();
+          updateHUD();
+
+          if (!state.fireOnlyMission && state.rescuedCount >= state.totalCitizens) {
+            if (fireMissionActive && state.firesExtinguished < state.totalFires) {
+              rescueBannerText.textContent = `SURVIVORS SAFE — ${state.totalFires - state.firesExtinguished} BUILDING FIRES STILL BURNING! USE THE WATER CANNON.`;
+              rescueBanner.classList.remove('opacity-0', '-translate-y-2');
+            } else {
+              const timeBonus = Math.round(state.timeLeft) * 15;
+              state.score += timeBonus;
+              endMission(true, `All survivors delivered${fireMissionActive ? ' and all building fires extinguished' : ''}! Time Bonus: +${timeBonus}`);
+              return;
+            }
+          }
+
+          rescueBannerText.textContent = `✅ DROPPED OFF ${deliveredNow} AT H-PAD (+${pts} PTS) · BANKED ${state.rescuedCount}/${state.totalCitizens}`;
+          rescueBanner.classList.remove('opacity-0', '-translate-y-2');
+          hoistProgressWrap.classList.add('hidden');
+        }
+      }
+
+      // Sequential Multi-Survivor Hoist (Capped at MAX_CABIN_CAPACITY = 3 onboard)
+      let activeHoistTarget = null;
+      const nowSec = performance.now() * 0.005;
+
+      for (const c of citizens) {
+        if (c.rescued) {
+          if (c.group) c.group.visible = false;
+          c.hoistProgress = 0;
+          continue;
+        }
+        if (c.leftArmPivot) c.leftArmPivot.rotation.z = 2.4 + Math.sin(nowSec * 2.2) * 0.45;
+        if (c.rightArmPivot) c.rightArmPivot.rotation.z = -2.4 - Math.cos(nowSec * 2.2) * 0.45;
+        if (c.rescueRing) c.rescueRing.scale.setScalar(1 + Math.sin(nowSec * 1.5) * 0.08);
+      }
+
+      if (state.onboardCount < state.maxCapacity) {
+        for (const c of citizens) {
+          if (c.rescued) continue;
+          const horizDist = Math.hypot(state.pos.x - c.position.x, state.pos.z - c.position.z);
+          const altDiff = state.pos.y - c.position.y;
+          if (horizDist < 7.2 && altDiff > 1.0 && altDiff < 18.0) {
+            activeHoistTarget = c;
+            break;
+          }
+        }
+      }
+
+      for (const c of citizens) {
+        if (c.rescued) continue;
+
+        if (c === activeHoistTarget) {
+          c.hoistProgress = Math.min(1.0, c.hoistProgress + dt * 0.78);
+          if (Math.random() < 0.25) audio.playWinchTick(c.hoistProgress);
+
+          const altDiff = Math.max(1.8, state.pos.y - c.position.y);
+          const cableLen = Math.max(1.35, altDiff * (1 - c.hoistProgress * 0.78));
+
+          if (heli && c.group && window.THREE) {
+            heli.hoistGroup.visible = true;
+            heli.cableMesh.scale.y = cableLen;
+            heli.cableMesh.position.y = -cableLen / 2;
+            heli.rescueBasket.position.set(0, -cableLen, 0);
+
+            const basketWorldPos = new THREE.Vector3(0, -cableLen - 0.15, 0);
+            heli.hoistGroup.localToWorld(basketWorldPos);
+            c.group.position.copy(basketWorldPos);
+            c.group.scale.setScalar(0.82);
+          }
+
+          if (c.hoistProgress >= 1.0) {
+            c.rescued = true;
+            c.hoistProgress = 0;
+            if (c.group) {
+              c.group.visible = false;
+              c.group.scale.setScalar(1.0);
+              c.group.position.set(c.position.x, c.position.y, c.position.z);
+            }
+            if (heli) heli.hoistGroup.visible = false;
+            state.onboardCount++;
+            state.score += 250 * state.combo;
+            audio.playRescueSuccess();
+            updateHUD();
+
+            if (state.onboardCount >= state.maxCapacity) {
+              rescueBannerText.textContent = `CABIN FULL (${state.maxCapacity}/${state.maxCapacity}) — FLY TO GOLD H-PAD TO DROP OFF!`;
+            } else {
+              rescueBannerText.textContent = `ABOARD (${state.onboardCount}/${state.maxCapacity}) — HOIST MORE OR DROP AT H-PAD!`;
+            }
+            rescueBanner.classList.remove('opacity-0', '-translate-y-2');
+            hoistProgressWrap.classList.add('hidden');
+            activeHoistTarget = null;
+          }
+        } else if (c.hoistProgress > 0) {
+          c.hoistProgress = Math.max(0, c.hoistProgress - dt * 0.85);
+          if (c.group) {
+            c.group.scale.setScalar(1.0 - c.hoistProgress * 0.18);
+            c.group.position.x += (c.position.x - c.group.position.x) * Math.min(1, dt * 10);
+            c.group.position.y += (c.position.y - c.group.position.y) * Math.min(1, dt * 10);
+            c.group.position.z += (c.position.z - c.group.position.z) * Math.min(1, dt * 10);
+          }
+          if (c.hoistProgress === 0 && c.group) {
+            c.group.position.set(c.position.x, c.position.y, c.position.z);
+            c.group.scale.setScalar(1.0);
+          }
+        } else if (c.group) {
+          c.group.position.set(c.position.x, c.position.y, c.position.z);
+          c.group.scale.setScalar(1.0);
+        }
+      }
+
+      if (activeHoistTarget && !activeHoistTarget.rescued && state.onboardCount < state.maxCapacity) {
+        rescueBannerText.textContent = `WINCHING SURVIVOR INSIDE BASKET... HOLD STEADY (${Math.round(activeHoistTarget.hoistProgress * 100)}%)`;
+        rescueBanner.classList.remove('opacity-0', '-translate-y-2');
+        hoistProgressWrap.classList.remove('hidden');
+        hoistProgressBar.style.width = `${Math.min(100, activeHoistTarget.hoistProgress * 100)}%`;
+      } else {
+        if (heli) heli.hoistGroup.visible = false;
+        hoistProgressWrap.classList.add('hidden');
+        if (state.damageCooldown <= 0 && state.buildingHitCooldown <= 0) {
+          if (state.onboardCount >= state.maxCapacity) {
+            rescueBannerText.textContent = `CABIN FULL (${state.maxCapacity}/${state.maxCapacity}) — FLY TO GOLD H-PAD TO DROP OFF!`;
+            rescueBanner.classList.remove('opacity-0', '-translate-y-2');
+          } else if (state.onboardCount > 0) {
+            rescueBannerText.textContent = `CABIN: ${state.onboardCount}/${state.maxCapacity} ONBOARD — FLY TO H-PAD TO BANK RESCUES`;
+            rescueBanner.classList.remove('opacity-0', '-translate-y-2');
+          } else {
+            rescueBanner.classList.add('opacity-0', '-translate-y-2');
+          }
+        }
+      }
+
+      updateCamera(dt);
+      updateHUD();
+    }
+
+    function updateCamera(dt) {
+      if (!camera || !window.THREE) return;
+      const totalYaw = state.yaw + state.camYawOffset;
+      const dist = 22;
+      const heightOffset = 7.8 + state.camPitchOffset * 14;
+
+      const desiredPos = new THREE.Vector3(
+        state.pos.x - Math.sin(totalYaw) * dist,
+        state.pos.y + heightOffset,
+        state.pos.z - Math.cos(totalYaw) * dist
+      );
+      desiredPos.y = Math.max(4.5, desiredPos.y);
+
+      camera.position.lerp(desiredPos, Math.min(1, dt * 6.5));
+
+      if (state.cameraShake > 0) {
+        const s = state.cameraShake;
+        camera.position.x += (Math.random() - 0.5) * s;
+        camera.position.y += (Math.random() - 0.5) * s * 0.7;
+        camera.position.z += (Math.random() - 0.5) * s;
+      }
+
+      const lookTarget = new THREE.Vector3(
+        state.pos.x + Math.sin(state.yaw) * 6,
+        state.pos.y + 1.2,
+        state.pos.z + Math.cos(state.yaw) * 6
+      );
+      camera.lookAt(lookTarget);
+    }
+
+    // =========================================================================
+    // 10. UI NAVIGATION, SPLASH SCROLLING & LIFECYCLE CONTROLS
+    // =========================================================================
+    const modalStart = document.getElementById('splash-screen');
+    const modalSectors = document.getElementById('modal-sectors');
+    const modalPause = document.getElementById('modal-pause');
+    const modalResult = document.getElementById('modal-result');
+    const hudOverlay = document.getElementById('hud-overlay');
+
+    let splashTouchY = null;
+    if (modalStart) {
+      modalStart.addEventListener('touchstart', (e) => {
+        if (e.touches && e.touches.length === 1) {
+          splashTouchY = e.touches[0].clientY;
+        }
+      }, { passive: true });
+
+      modalStart.addEventListener('touchmove', (e) => {
+        if (splashTouchY === null || !e.touches || e.touches.length !== 1) return;
+        const currentY = e.touches[0].clientY;
+        const deltaY = splashTouchY - currentY;
+        splashTouchY = currentY;
+        modalStart.scrollTop += deltaY;
+      }, { passive: true });
+
+      modalStart.addEventListener('touchend', () => {
+        splashTouchY = null;
+      }, { passive: true });
+    }
+
+    // Persistent pilot career profile and a date-rotating daily dispatch.
+    const CAREER_KEY = 'skyline_heli_career_v1';
+    const DAILY_KEY = 'skyline_heli_daily_v1';
+    let career = { rescues: 0, best: 0, cleared: [], rescueCleared: [], fireCleared: [], missions: 0, streak: 0, lastDaily: '', achievements: [] };
+    let isDailyMission = false;
+    const todayKey = () => new Date().toISOString().slice(0, 10);
+    const dailySectorIndex = () => {
+      const d = todayKey().split('-').map(Number);
+      return (d[0] * 372 + d[1] * 31 + d[2]) % SECTORS.length;
+    };
+    function loadCareer() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(CAREER_KEY) || '{}');
+        career = { ...career, ...saved };
+        if (!Array.isArray(career.cleared)) career.cleared = [];
+        if (!Array.isArray(career.rescueCleared)) career.rescueCleared = [];
+        if (!Array.isArray(career.fireCleared)) career.fireCleared = [];
+        if (!Array.isArray(career.achievements)) career.achievements = [];
+      } catch (err) {}
+      updateCareerPanel();
+    }
+    function saveCareer() {
+      try { localStorage.setItem(CAREER_KEY, JSON.stringify(career)); } catch (err) {}
+      updateCareerPanel();
+    }
+    function updateCareerPanel() {
+      const put = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
+      put('career-rescues', career.rescues.toLocaleString());
+      put('career-best', career.best.toLocaleString());
+      put('career-cleared', `${career.cleared.length}/15`);
+      const doneToday = career.lastDaily === todayKey();
+      put('daily-challenge-title', `Sector ${String(dailySectorIndex() + 1).padStart(2, '0')} · ${SECTORS[dailySectorIndex()].name}`);
+      put('daily-challenge-copy', doneToday ? 'Daily dispatch complete — come back tomorrow for a new assignment.' : 'Clear today’s sector and earn a 1,000 point commendation.');
+      const dailyBtn = document.getElementById('btn-daily-challenge');
+      if (dailyBtn) {
+        dailyBtn.textContent = doneToday ? 'REPLAY DAILY' : 'FLY DAILY';
+        dailyBtn.classList.toggle('from-emerald-500', doneToday);
+      }
+    }
+    function unlockAchievement(id, label) {
+      if (career.achievements.includes(id)) return false;
+      career.achievements.push(id);
+      return true;
+    }
+
+    function renderSectorGrid() {
+      const grid = document.getElementById('sector-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+      SECTORS.forEach((sec, idx) => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'text-left p-4 rounded-2xl bg-slate-900/85 hover:bg-slate-800/95 border border-slate-700/70 hover:border-orange-400/60 transition flex flex-col justify-between gap-2 group cursor-pointer';
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-black uppercase tracking-wider text-orange-400">Sector ${String(sec.id).padStart(2, '0')}</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-emerald-400 border border-emerald-500/30">${sec.citizens} Citizens</span>
+          </div>
+          <div>
+            <div class="text-base font-extrabold text-white group-hover:text-orange-300 transition">${sec.name}</div>
+            <div class="text-xs text-slate-400 line-clamp-2 mt-0.5">${sec.subtitle}</div>
+          </div>
+          <div class="flex items-center gap-3 text-[10px] font-semibold text-slate-400 pt-1 border-t border-slate-800">
+            <span>⏱ ${sec.timeLimit}s</span>
+            <span>🏗 ${sec.craneCount} Cranes</span>
+            <span>🛸 ${sec.droneCount} Drones</span>
+          </div>
+        `;
+        card.addEventListener('click', () => {
+            pendingSectorIndex = idx;
+            pendingDailyMission = false;
+            if (modalSectors) modalSectors.classList.add('hidden');
+            document.getElementById('fire-mission-choice').querySelector('div > div').textContent = `SECTOR ${String(idx + 1).padStart(2, '0')} · ${SECTORS[idx].name}`;
+            const rescueDone = career.rescueCleared.includes(idx);
+            const fireChoice = document.querySelector('[data-fire-mode="fires"]');
+            const rescueChoice = document.querySelector('[data-fire-mode="rescue"]');
+            rescueChoice.disabled = rescueDone;
+            rescueChoice.classList.toggle('opacity-40', rescueDone);
+            rescueChoice.querySelector('span:last-child').textContent = rescueDone ? 'Run 1 complete · Rescue already recorded.' : 'Run 1 · Rescue and deliver every survivor. Fires are not active.';
+            fireChoice.disabled = !rescueDone;
+            fireChoice.classList.toggle('opacity-40', !rescueDone);
+            fireChoice.querySelector('span:last-child').textContent = rescueDone ? 'Run 2 · Replay this sector and extinguish all three building fires.' : 'Unlocks after you complete the rescue run in this sector.';
+            document.getElementById('fire-mission-choice').classList.remove('hidden');
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    function startSector(idx, daily = false, missionMode = 'rescue') {
+      isDailyMission = daily;
+      activeMissionMode = missionMode;
+      gameState.started = true;
+      gameState.running = true;
+      gameState.sectorIndex = idx;
+      state.sectorIndex = idx;
+      state.status = 'playing';
+
+      if (modalStart) {
+        modalStart.classList.remove('active');
+        modalStart.classList.add('hidden');
+        modalStart.style.display = 'none';
+      }
+      if (modalSectors) modalSectors.classList.add('hidden');
+      if (modalPause) modalPause.classList.add('hidden');
+      if (modalResult) modalResult.classList.add('hidden');
+      if (hudOverlay) hudOverlay.classList.remove('hidden');
+
+      if (idx === 0) state.score = 0;
+
+      try { audio.init(); } catch (err) {}
+      try { buildSector(idx); } catch (err) {
+        console.warn('Sector construction error:', err);
+        updateHUD();
+      }
+    }
+
+    function togglePause() {
+      if (!gameState.started) return;
+      if (state.status === 'playing') {
+        state.status = 'paused';
+        gameState.running = false;
+        waterSprayActive = false;
+        audio.setActive(false);
+        const cfg = SECTORS[state.sectorIndex] || SECTORS[0];
+        document.getElementById('pause-sector-info').textContent = `Sector ${String(cfg.id).padStart(2, '0')} · ${cfg.name}`;
+        modalPause.classList.remove('hidden');
+      } else if (state.status === 'paused') {
+        state.status = 'playing';
+        gameState.running = true;
+        modalPause.classList.add('hidden');
+      }
+    }
+
+    function endMission(isVictory, message) {
+      state.status = isVictory ? 'victory' : 'gameover';
+      gameState.running = false;
+      waterSprayActive = false;
+      if (waterStream) waterStream.visible = false;
+      audio.setActive(false);
+
+      const badge = document.getElementById('result-badge');
+      const title = document.getElementById('result-title');
+      const sub = document.getElementById('result-subtitle');
+      const iconWrap = document.getElementById('result-icon-wrap');
+      const nextBtn = document.getElementById('btn-next-sector');
+
+      document.getElementById('result-stat-rescued').textContent = `${state.rescuedCount}/${state.totalCitizens}`;
+      document.getElementById('result-stat-time').textContent = formatTime(state.timeLeft);
+      document.getElementById('result-stat-score').textContent = state.score.toLocaleString();
+      sub.textContent = message;
+
+      if (isVictory) {
+        audio.playSectorComplete();
+        const newlyEarned = [];
+        career.missions += 1;
+        career.rescues += state.rescuedCount;
+        const phaseList = state.fireOnlyMission ? career.fireCleared : career.rescueCleared;
+        if (!phaseList.includes(state.sectorIndex)) phaseList.push(state.sectorIndex);
+        const bothPhasesDone = career.rescueCleared.includes(state.sectorIndex) && career.fireCleared.includes(state.sectorIndex);
+        if (bothPhasesDone && !career.cleared.includes(state.sectorIndex)) career.cleared.push(state.sectorIndex);
+        if (isDailyMission && career.lastDaily !== todayKey()) {
+          const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+          career.streak = career.lastDaily === yesterday ? career.streak + 1 : 1;
+          career.lastDaily = todayKey();
+          state.score += 1000;
+          document.getElementById('result-stat-score').textContent = state.score.toLocaleString();
+          newlyEarned.push('Daily Dispatch +1,000');
+        }
+        career.best = Math.max(career.best, state.score);
+        if (career.rescues >= 10 && unlockAchievement('first10', 'Rescue Specialist')) newlyEarned.push('Rescue Specialist');
+        if (career.cleared.length >= 5 && unlockAchievement('five-sectors', 'City Guardian')) newlyEarned.push('City Guardian');
+        if (career.streak >= 3 && unlockAchievement('three-day-streak', 'Three-Day Flight Streak')) newlyEarned.push('Three-Day Flight Streak');
+        saveCareer();
+        if (newlyEarned.length) sub.textContent = `${message}  ✦  ${newlyEarned.join(' · ')}`;
+        if (bothPhasesDone) {
+          state.unlockedSectors = Math.max(state.unlockedSectors, Math.min(15, state.sectorIndex + 2));
+          try { localStorage.setItem('skyline_heli_unlocked', String(state.unlockedSectors)); } catch (err) {}
+        }
+
+        badge.textContent = bothPhasesDone ? 'SECTOR COMPLETE' : 'RUN COMPLETE';
+        badge.className = 'text-xs font-extrabold uppercase tracking-widest text-emerald-400 mb-1';
+        title.textContent = state.fireOnlyMission ? (bothPhasesDone ? 'Sector Fully Cleared!' : 'Fire Response Complete!') : 'Rescue Run Complete!';
+        iconWrap.className = 'w-16 h-16 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center mx-auto mb-4 text-emerald-400';
+        iconWrap.innerHTML = `<svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>`;
+
+        if (!state.fireOnlyMission) {
+          nextBtn.classList.remove('hidden');
+          nextBtn.innerHTML = '<span class="block text-[11px] font-extrabold tracking-[0.16em] opacity-80">NEXT OBJECTIVE</span><span class="block mt-1 text-sm sm:text-base font-black leading-tight">Replay this sector</span><span class="block mt-1 text-xs font-bold tracking-wide">Fire response <span aria-hidden="true">→</span></span>'; 
+          nextBtn.dataset.action = 'fire-phase';
+        } else if (state.sectorIndex < SECTORS.length - 1) {
+          nextBtn.classList.remove('hidden');
+          nextBtn.innerHTML = '<span class="block text-[11px] font-extrabold tracking-[0.16em] opacity-80">BOTH RUNS COMPLETE</span><span class="block mt-1 text-sm sm:text-base font-black leading-tight">Continue to Sector ' + String(state.sectorIndex + 2).padStart(2, '0') + ' <span aria-hidden="true">→</span></span>'; 
+          nextBtn.dataset.action = 'next-sector';
+        } else {
+          nextBtn.classList.add('hidden');
+          title.textContent = 'All 15 Sectors Completed!';
+        }
+      } else {
+        badge.textContent = 'MISSION ABORTED';
+        badge.className = 'text-xs font-extrabold uppercase tracking-widest text-red-400 mb-1';
+        title.textContent = 'Rescue Operation Failed';
+        iconWrap.className = 'w-16 h-16 rounded-2xl bg-red-500/20 border border-red-400/40 flex items-center justify-center mx-auto mb-4 text-red-400';
+        iconWrap.innerHTML = `<svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" /></svg>`;
+        nextBtn.classList.add('hidden');
+      }
+
+      if (!isVictory) {
+        career.missions += 1;
+        saveCareer();
+      }
+      isDailyMission = false;
+      modalResult.classList.remove('hidden');
+    }
+
+    function openSectorModal() {
+      modalPause.classList.add('hidden');
+      modalResult.classList.add('hidden');
+      renderSectorGrid();
+      modalSectors.classList.remove('hidden');
+    }
+
+    function closeSectorModal() {
+      modalSectors.classList.add('hidden');
+    }
+
+    function toggleAudio() {
+      try { audio.init(); } catch (err) {}
+      const muted = audio.toggleMute();
+      document.getElementById('icon-sound-on').classList.toggle('hidden', muted);
+      document.getElementById('icon-sound-off').classList.toggle('hidden', !muted);
+    }
+
+    const waterButton = document.getElementById('btn-water');
+    if (waterButton) {
+      waterButton.addEventListener('pointerdown', (e) => {
+        if (!fireMissionActive || !gameState.running) return;
+        e.preventDefault();
+        waterSprayActive = true;
+        try { waterButton.setPointerCapture(e.pointerId); } catch (err) {}
+      });
+      const stopWater = () => { waterSprayActive = false; };
+      waterButton.addEventListener('pointerup', stopWater);
+      waterButton.addEventListener('pointercancel', stopWater);
+      waterButton.addEventListener('lostpointercapture', stopWater);
+      waterButton.addEventListener('contextmenu', e => e.preventDefault());
+    }
+    document.querySelectorAll('[data-fire-mode]').forEach(button => {
+      button.addEventListener('click', () => {
+        if (button.disabled) return;
+        const mode = button.dataset.fireMode;
+        document.getElementById('fire-mission-choice').classList.add('hidden');
+        startSector(pendingSectorIndex, pendingDailyMission, mode);
+      });
+    });
+    document.getElementById('btn-cancel-fire-choice').addEventListener('click', () => {
+      document.getElementById('fire-mission-choice').classList.add('hidden');
+      if (modalSectors) modalSectors.classList.remove('hidden');
+    });
+    document.getElementById('btn-start-mission').addEventListener('click', () => startSector(0));
+    document.getElementById('btn-daily-challenge').addEventListener('click', () => startSector(dailySectorIndex(), true));
+    document.getElementById('btn-open-sectors').addEventListener('click', openSectorModal);
+    document.getElementById('btn-close-sectors').addEventListener('click', closeSectorModal);
+    document.getElementById('btn-audio-toggle').addEventListener('click', toggleAudio);
+    document.getElementById('btn-pause').addEventListener('click', togglePause);
+    document.getElementById('btn-resume').addEventListener('click', togglePause);
+    document.getElementById('btn-restart-level').addEventListener('click', () => startSector(state.sectorIndex, false, activeMissionMode));
+    document.getElementById('btn-pause-sectors').addEventListener('click', openSectorModal);
+    document.getElementById('btn-next-sector').addEventListener('click', () => {
+      if (document.getElementById('btn-next-sector').dataset.action === 'fire-phase') startSector(state.sectorIndex, false, 'fires');
+      else startSector(Math.min(SECTORS.length - 1, state.sectorIndex + 1), false, 'rescue');
+    });
+    document.getElementById('btn-retry-sector').addEventListener('click', () => startSector(state.sectorIndex, false, activeMissionMode));
+    document.getElementById('btn-result-sectors').addEventListener('click', openSectorModal);
+
+    window.addEventListener('resize', () => {
+      try {
+        if (camera && renderer) {
+          camera.aspect = Math.max(1, window.innerWidth) / Math.max(1, window.innerHeight);
+          camera.updateProjectionMatrix();
+          renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+      } catch (err) {}
+    });
+
+    // =========================================================================
+    // 11. DEFENSIVE ANIMATION LOOP & STARTUP
+    // =========================================================================
+    let lastTime = performance.now();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      try {
+        const now = performance.now();
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+        lastTime = now;
+
+        updateAmbientWorld(dt, now);
+
+        if (!gameState.started) {
+          if (heli && camera && window.THREE) {
+            const t = now * 0.00035;
+            heli.mainRotor.rotation.y += dt * 24;
+            heli.tailRotor.rotation.x += dt * 36;
+            heli.root.position.set(Math.sin(t) * 32, 38 + Math.sin(t * 2) * 2, Math.cos(t) * 32);
+            heli.root.rotation.order = 'YXZ';
+            heli.root.rotation.y = t + Math.PI / 2;
+            heli.root.rotation.x = 0.08;
+            heli.root.rotation.z = -0.18;
+            camera.position.set(Math.sin(t - 0.4) * 58, 48, Math.cos(t - 0.4) * 58);
+            camera.lookAt(heli.root.position);
+          }
+        } else {
+          updateSimulation(dt);
+        }
+
+        if (renderer && scene && camera) {
+          renderer.render(scene, camera);
+        }
+      } catch (err) {
+        console.warn('Frame loop error:', err);
+      }
+    }
+
+    loadCareer();
+    try {
+      initThreeScene();
+      buildSector(0);
+    } catch (err) {
+      console.warn('Initial preview setup error:', err);
+    }
+    animate();
+  </script>
+</body>
+</html>
